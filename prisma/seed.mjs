@@ -1,5 +1,35 @@
+import fs from "node:fs";
+import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+
+function loadEnvIfPresent() {
+  const envPath = path.join(process.cwd(), ".env");
+  if (!fs.existsSync(envPath)) return;
+
+  const content = fs.readFileSync(envPath, "utf8");
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const eqIndex = line.indexOf("=");
+    if (eqIndex <= 0) continue;
+
+    const key = line.slice(0, eqIndex).trim();
+    let value = line.slice(eqIndex + 1).trim();
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+
+    if (process.env[key] === undefined) {
+      process.env[key] = value;
+    }
+  }
+}
+
+loadEnvIfPresent();
 
 const prisma = new PrismaClient();
 
@@ -42,7 +72,8 @@ async function main() {
     {
       id: "crit_tema_kostum",
       name: "Kesesuaian Tema & Kostum",
-      description: "Keserasian konsep busana, detail material, dan kesesuaian dengan tema acara",
+      description:
+        "Keserasian konsep busana, detail material, dan kesesuaian dengan tema acara",
       weight: 35,
       sortOrder: 1,
       isActive: true,
@@ -58,7 +89,8 @@ async function main() {
     {
       id: "crit_ekspresi",
       name: "Ekspresi & Percaya Diri",
-      description: "Karisma, tatapan, dan pembawaan diri saat tampil di hadapan penonton",
+      description:
+        "Karisma, tatapan, dan pembawaan diri saat tampil di hadapan penonton",
       weight: 20,
       sortOrder: 3,
       isActive: true,
@@ -66,7 +98,8 @@ async function main() {
     {
       id: "crit_kreativitas",
       name: "Kreativitas & Kerapian",
-      description: "Keunikan rancangan, styling aksesoris, serta kerapian keseluruhan tampilan",
+      description:
+        "Keunikan rancangan, styling aksesoris, serta kerapian keseluruhan tampilan",
       weight: 15,
       sortOrder: 4,
       isActive: true,
@@ -150,7 +183,7 @@ async function main() {
     }
   }
 
-  console.log("Seed selesai: Operator, EventSetting, dan 4 Aspek Penilaian siap.");
+  console.log("Seed selesai: Operator, EventSetting, Aspek Penilaian, dan Satker siap.");
 }
 
 main()

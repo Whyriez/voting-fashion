@@ -13,7 +13,7 @@ Penonton umum memiliki **Dompet Poin (Point Budget)** terbatas untuk mengalokasi
 - **Ramah Wi-Fi Gedung:** Tidak memblokir IP bersama; menggunakan *sliding-window rate limiter* ringan per IP.
 - **Sorotan "Sedang di Panggung":** Peserta yang ditandai `isOnStage` oleh operator tampil paling atas dengan aksen Champagne Gold.
 - **Pencarian & Filter Cepat:** Cari berdasarkan nomor urut atau nama peserta, serta filter `Semua`, `Belum`, dan `Sudah`.
-- **Alokasi Poin Taktil & Auto-Save Draf:** Tombol poin `0..maxRating` berukuran minimal `44x44px` dengan *live budget guard* agar tidak melebihi sisa saldo, fitur **Tarik Semua Poin** untuk mengembalikan poin ke dompet, draf tersimpan otomatis di `localStorage`, serta navigasi **"Nilai Peserta Berikutnya"** setelah submit.
+- **Rating Bintang & Auto-Save Draf:** Penonton memilih bintang per aspek sesuai skala acara dan sisa saldo. **Kosongkan** menghapus pilihan pada aspek tersebut, sedangkan **Tarik Semua Poin** mengembalikan poin peserta ke dompet. Draf tersimpan otomatis di `localStorage`.
 - **Zero Data Leakage:** Endpoint dan halaman publik tidak pernah mengirimkan total skor, rata-rata, jumlah suara peserta lain, maupun peringkat.
 
 ### Operator (Eksklusif & Terproteksi JWT Session)

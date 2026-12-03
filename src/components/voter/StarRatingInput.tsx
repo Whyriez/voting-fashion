@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { RotateCcw, Star } from "lucide-react";
 
 interface StarRatingInputProps {
   criterionId: string;
@@ -54,82 +55,81 @@ export function StarRatingInput({
   const positiveOptions = Array.from({ length: maxRating }, (_, idx) => idx + 1);
   const clampedMaxAllowed = Math.max(0, Math.min(maxRating, maxAllowed));
 
-  return (
-    <div className="space-y-2.5">
-      <div
-        role="radiogroup"
-        aria-label={`Alokasi poin ${criterionName}`}
-        className="space-y-2"
-      >
-        {/* Row 0: Zero reset button + remaining cap info */}
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            role="radio"
-            aria-checked={value === 0}
-            aria-label={`0 poin untuk ${criterionName}`}
-            disabled={disabled}
-            onClick={() => onChange(0)}
-            className={`tabular-nums inline-flex min-h-[44px] min-w-[76px] items-center justify-center rounded-xl border px-3 text-sm font-semibold transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
-              value === 0
-                ? "border-[var(--action-primary)] bg-[var(--action-primary)] text-white"
-                : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--text-primary)]/40"
-            }`}
-          >
-            0 Poin
-          </button>
+  const groupName = `rating-${criterionId}`;
 
+  return (
+    <fieldset disabled={disabled} className="min-w-0 space-y-2.5">
+      <legend className="sr-only">Rating bintang untuk {criterionName}</legend>
+
+      <div
+        className="grid grid-cols-5 gap-1.5 sm:gap-2 lg:grid-cols-[repeat(var(--rating-columns),minmax(0,1fr))]"
+        style={{ "--rating-columns": maxRating } as React.CSSProperties}
+      >
+        {positiveOptions.map((pointValue) => {
+          const isSelected = value === pointValue;
+          const isFilled = pointValue <= value;
+          const exceedsBudget = pointValue > clampedMaxAllowed;
+
+          return (
+            <label key={pointValue} className="relative min-w-0">
+              <input
+                type="radio"
+                name={groupName}
+                value={pointValue}
+                checked={isSelected}
+                aria-label={`${pointValue} dari ${maxRating} bintang untuk ${criterionName}`}
+                disabled={exceedsBudget}
+                onChange={() => onChange(pointValue)}
+                className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+              />
+              <span
+                className={`grid min-h-[46px] place-items-center rounded-xl border transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold ${
+                  exceedsBudget
+                    ? "border-hairline bg-subtle/60 text-muted/45"
+                    : isSelected
+                      ? "border-action bg-action text-[var(--runway-gold)]"
+                      : isFilled
+                        ? "border-gold/45 bg-gold-soft text-gold"
+                        : "border-hairline bg-canvas text-gold peer-hover:border-gold/60"
+                }`}
+              >
+                <Star
+                  aria-hidden="true"
+                  className={`size-5 sm:size-[1.35rem] ${isFilled ? "fill-current" : ""}`}
+                  strokeWidth={1.65}
+                />
+              </span>
+            </label>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <div aria-live="polite" className="text-xs">
+          <p className={value > 0 ? "font-semibold text-gold" : "text-muted"}>
+            {getRatingLabel(value, maxRating)}
+          </p>
           {clampedMaxAllowed < maxRating && (
-            <span className="tabular-nums text-[11px] font-medium text-amber-800">
-              Maks tersisa: {clampedMaxAllowed} poin
-            </span>
+            <p className="mt-1 text-amber-800">Maksimal {clampedMaxAllowed} bintang sesuai sisa saldo.</p>
           )}
         </div>
 
-        {/* Grid 1..maxRating (5 columns -> 2x5 for 10, 1x5 for 5) */}
-        <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
-          {positiveOptions.map((pointValue) => {
-            const isSelected = value === pointValue;
-            const isFilled = value > 0 && pointValue <= value;
-            const exceedsBudget = pointValue > clampedMaxAllowed;
-            const isButtonDisabled = disabled || exceedsBudget;
-
-            return (
-              <button
-                key={`${criterionId}-${pointValue}`}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
-                aria-label={`${pointValue} dari ${maxRating} poin untuk ${criterionName}`}
-                disabled={isButtonDisabled}
-                onClick={() => onChange(pointValue)}
-                className={`tabular-nums flex min-h-[46px] min-w-0 items-center justify-center rounded-xl border text-base font-semibold transition-colors active:scale-95 ${
-                  exceedsBudget
-                    ? "cursor-not-allowed border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 text-[var(--text-secondary)]/35 opacity-55"
-                    : isSelected
-                      ? "border-[var(--accent-gold)] bg-[var(--accent-gold)] text-white shadow-xs"
-                      : isFilled
-                        ? "border-[var(--accent-gold)]/45 bg-[var(--accent-gold-soft)] text-[#78591E]"
-                        : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]/55"
-                } disabled:pointer-events-none`}
-              >
-                {pointValue}
-              </button>
-            );
-          })}
-        </div>
+        <label className="relative">
+          <input
+            type="radio"
+            name={groupName}
+            value={0}
+            checked={value === 0}
+            onChange={() => onChange(0)}
+            aria-label={`Kosongkan rating untuk ${criterionName}`}
+            className="peer absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+          />
+          <span className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-muted peer-hover:bg-subtle peer-hover:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold peer-checked:text-muted/75">
+            <RotateCcw aria-hidden="true" className="size-3.5" />
+            Kosongkan
+          </span>
+        </label>
       </div>
-
-      <div className="flex min-h-[20px] items-center justify-between text-xs">
-        <span className="text-[var(--text-secondary)]">Alokasi aspek:</span>
-        <span
-          className={`tabular-nums font-semibold ${
-            value > 0 ? "text-[var(--accent-gold)]" : "text-[var(--text-secondary)]"
-          }`}
-        >
-          {value} / {maxRating} Poin — {getRatingLabel(value, maxRating)}
-        </span>
-      </div>
-    </div>
+    </fieldset>
   );
 }

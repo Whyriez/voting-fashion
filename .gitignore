@@ -9,6 +9,7 @@
 /out/
 /build
 /.vercel
+/.tmp/
 
 # Documentation (internal specs & prompts)
 /docs/
