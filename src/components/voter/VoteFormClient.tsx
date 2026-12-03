@@ -8,7 +8,6 @@ import {
   Lock,
   RotateCcw,
 } from "lucide-react";
-import { ParticipantAvatar } from "@/components/voter/ParticipantAvatar";
 import { StarRatingInput } from "@/components/voter/StarRatingInput";
 import { VotingStatusBanner } from "@/components/voter/VotingStatusBanner";
 import { WalletBar } from "@/components/voter/WalletBar";
@@ -488,31 +487,13 @@ export function VoteFormClient({ participantId }: VoteFormClientProps) {
         )}
 
         <div className="grid min-w-0 items-start gap-5 md:grid-cols-[minmax(0,.8fr)_minmax(0,1.45fr)] md:gap-7">
-          <section className="animate-fade-up grid min-w-0 grid-cols-[5.25rem_minmax(0,1fr)] overflow-hidden rounded-2xl border border-hairline bg-surface md:sticky md:top-23 md:grid-cols-1">
-            <ParticipantAvatar
-              name={data.participant.name}
-              photoUrl={data.participant.photoUrl}
-              sizeClass="min-h-[8rem] h-full w-full md:aspect-[5/4] md:h-auto"
-              roundedClass="rounded-none border-0"
-              loading="eager"
-              editorial
-            />
-            <div className="min-w-0 p-4 md:p-6">
-              <h1 className="section-title">
-                {data.participant.name}
-              </h1>
-              {data.participant.outfitTitle && (
-                <p className="mt-1 text-sm font-medium [overflow-wrap:anywhere]">
-                  {data.participant.outfitTitle}
-                </p>
-              )}
-              {data.participant.category && (
-                <p className="mt-1 text-xs text-muted [overflow-wrap:anywhere]">
-                  {data.participant.category}
-                </p>
-              )}
+          <section className="animate-fade-up min-w-0 rounded-2xl border border-hairline bg-surface p-5 md:sticky md:top-23 md:p-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="tabular-nums rounded-lg bg-action px-2.5 py-1 text-xs font-bold tracking-wider text-white">
+                No. #{String(data.participant.orderNo).padStart(2, "0")}
+              </span>
               {data.participant.isOnStage && (
-                <span className="mt-3 inline-flex items-center gap-2 rounded-md bg-gold-soft px-2.5 py-1 text-[11px] font-semibold text-gold">
+                <span className="inline-flex items-center gap-2 rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-semibold text-gold">
                   <span className="relative flex size-2" aria-hidden="true">
                     <span className="animate-live-beacon absolute inline-flex size-full rounded-full bg-gold" />
                     <span className="relative inline-flex size-2 rounded-full bg-gold" />
@@ -521,6 +502,20 @@ export function VoteFormClient({ participantId }: VoteFormClientProps) {
                 </span>
               )}
             </div>
+
+            <h1 className="font-editorial mt-3.5 text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">
+              {data.participant.name}
+            </h1>
+            {data.participant.outfitTitle && (
+              <p className="mt-1.5 text-sm font-medium text-ink/90 [overflow-wrap:anywhere]">
+                {data.participant.outfitTitle}
+              </p>
+            )}
+            {data.participant.category && (
+              <p className="mt-1 text-xs text-muted [overflow-wrap:anywhere]">
+                {data.participant.category}
+              </p>
+            )}
           </section>
 
           <section className="min-w-0 space-y-3.5" aria-labelledby="penilaian-title">

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
-import { ParticipantAvatar } from "@/components/voter/ParticipantAvatar";
 
 export interface PublicParticipantSummary {
   id: string;
@@ -23,27 +22,24 @@ export function ParticipantCard({
 }) {
   const orderText = String(participant.orderNo).padStart(2, "0");
   const hasPoints = participant.myPoints > 0;
+  const metaText = [participant.outfitTitle, participant.category]
+    .filter(Boolean)
+    .join(" • ");
 
   return (
     <Link
       href={href}
-      className={`card-interactive group grid h-full min-w-0 grid-cols-[5.25rem_minmax(0,1fr)] overflow-hidden rounded-xl border bg-surface hover:border-gold sm:grid-cols-1 sm:grid-rows-[auto_1fr] sm:rounded-2xl ${participant.isOnStage ? "border-gold ring-1 ring-gold/20" : "border-hairline"}`}
+      className={`card-interactive group flex h-full min-w-0 flex-col rounded-2xl border bg-surface p-4 hover:border-gold sm:p-5 ${
+        participant.isOnStage ? "border-gold ring-1 ring-gold/25" : "border-hairline"
+      }`}
     >
-      <div className="relative min-h-[8.5rem] overflow-hidden bg-subtle sm:aspect-[4/3]">
-        <ParticipantAvatar
-          name={participant.name}
-          photoUrl={participant.photoUrl}
-          sizeClass="absolute inset-0 size-full"
-          roundedClass="rounded-none border-0"
-          editorial
-        />
-        <span className="absolute left-1.5 top-1.5 rounded-md bg-action px-2 py-1 text-[10px] font-bold tracking-wider text-white sm:left-3 sm:top-3 sm:px-2.5 sm:py-1.5 sm:text-xs">
+      <div className="flex items-center justify-between gap-2">
+        <span className="tabular-nums rounded-lg bg-action px-2.5 py-1 text-xs font-bold tracking-wider text-white">
           #{orderText}
         </span>
-      </div>
-      <div className="flex min-w-0 flex-col p-3 sm:p-4">
+
         {participant.isOnStage && (
-          <span className="mb-1.5 inline-flex items-center gap-2 text-[11px] font-bold text-gold">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-bold text-gold">
             <span className="relative flex size-2" aria-hidden="true">
               <span className="animate-live-beacon absolute inline-flex size-full rounded-full bg-gold" />
               <span className="relative inline-flex size-2 rounded-full bg-gold" />
@@ -51,23 +47,26 @@ export function ParticipantCard({
             Sedang tampil
           </span>
         )}
-        <h3
-          title={participant.name}
-          className="line-clamp-2 text-[1.08rem] font-semibold leading-tight tracking-[-0.026em] sm:text-xl"
+      </div>
+
+      <h3
+        title={participant.name}
+        className="font-editorial mt-3.5 line-clamp-2 text-lg font-semibold leading-snug tracking-[-0.02em] text-ink sm:text-xl"
+      >
+        {participant.name}
+      </h3>
+
+      {metaText && (
+        <p
+          title={metaText}
+          className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted [overflow-wrap:anywhere]"
         >
-          {participant.name}
-        </h3>
-        {(participant.outfitTitle || participant.category) && (
-          <p
-            title={[participant.outfitTitle, participant.category].filter(Boolean).join(" • ")}
-            className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted [overflow-wrap:anywhere]"
-          >
-            {[participant.outfitTitle, participant.category]
-              .filter(Boolean)
-              .join(" • ")}
-          </p>
-        )}
-        <div className="mt-auto flex items-center justify-between gap-1.5 pt-2.5 sm:pt-4">
+          {metaText}
+        </p>
+      )}
+
+      <div className="mt-auto pt-4">
+        <div className="flex items-center justify-between gap-2 border-t border-hairline/75 pt-3.5">
           <span
             className={`inline-flex min-w-0 items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold leading-tight ${
               hasPoints ? "bg-success-soft text-success" : "bg-subtle text-muted"

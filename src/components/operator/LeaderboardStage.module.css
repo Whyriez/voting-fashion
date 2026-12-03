@@ -189,17 +189,18 @@
 
 .reveal h1,
 .results h1 {
-  font-size: clamp(2.5rem, 5.6vw, 5.4rem);
+  font-size: clamp(2.25rem, 5vw, 4.75rem);
 }
 
 .provisional {
-  margin-top: .65rem;
+  margin-top: .55rem;
   color: var(--stage-accent);
   font-size: clamp(.75rem, 1.25vw, .95rem);
   font-weight: 650;
 }
 
-.podium {
+/* Single-Rank Reveal Card */
+.revealGrid {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -207,61 +208,74 @@
   margin: clamp(1rem, 2.6vw, 1.75rem) auto 0;
 }
 
-.podiumCard {
-  display: grid;
-  width: min(100%, 21rem);
+.revealCard {
+  width: min(100%, 28rem);
   min-width: 0;
-  flex: 0 1 21rem;
-  grid-template-rows: auto 1fr;
+  flex: 0 1 28rem;
   overflow: hidden;
   border: 1px solid var(--stage-line);
-  border-radius: .85rem;
+  border-radius: 1.15rem;
   background: var(--bg-surface);
   text-align: left;
+  box-shadow: 0 20px 44px -24px rgba(37, 49, 38, .28);
 }
 
-.podiumCard[data-first="true"] {
+.revealCard[data-first="true"] {
   border-color: #b19a64;
-  background: #fbf5e3;
+  background: linear-gradient(180deg, #fffdf6 0%, #fbf3dc 100%);
 }
 
-.portrait {
-  width: 100%;
-  aspect-ratio: 2;
-  background-color: var(--runway-sage);
-}
-
-.podiumInfo {
+.revealInfo {
   display: flex;
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  padding: clamp(.75rem, 1.5vw, 1.2rem);
+  padding: clamp(1.25rem, 2.4vw, 1.85rem);
+}
+
+.revealTopRow {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: .55rem;
 }
 
 .rankMark {
   display: inline-flex;
   align-items: center;
   gap: .35rem;
-  margin-bottom: .35rem;
   color: var(--stage-accent);
-  font-size: clamp(.65rem, 1.2vw, .84rem);
+  font-size: clamp(.72rem, 1.2vw, .88rem);
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: .095em;
 }
 
-.podiumInfo h2 {
+.orderPill {
+  display: inline-flex;
+  align-items: center;
+  padding: .25rem .6rem;
+  border-radius: .5rem;
+  background: var(--stage-accent);
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+}
+
+.revealInfo h2 {
   font-weight: 600;
-  font-size: clamp(1.35rem, 2.5vw, 2.35rem);
+  font-size: clamp(1.65rem, 3vw, 2.65rem);
   line-height: 1.12;
   letter-spacing: -.025em;
 }
 
 .participantMeta {
-  margin: .36rem 0 .6rem;
+  margin: .36rem 0 .85rem;
   color: var(--stage-muted);
-  font-size: clamp(.68rem, 1.1vw, .88rem);
+  font-size: clamp(.78rem, 1.15vw, .96rem);
   overflow-wrap: anywhere;
 }
 
@@ -278,81 +292,301 @@
 
 .score strong {
   color: var(--stage-accent);
-  font-size: clamp(1.15rem, 1.95vw, 1.7rem);
+  font-size: clamp(1.2rem, 2vw, 1.75rem);
   font-variant-numeric: tabular-nums;
 }
 
 .score span {
   color: var(--stage-muted);
-  font-size: clamp(.65rem, 1.1vw, .85rem);
+  font-size: clamp(.68rem, 1.1vw, .85rem);
 }
 
-.rankingList {
-  max-width: 52rem;
-  margin: 1.5rem auto 0;
-  padding-inline: clamp(.75rem, 2vw, 1.5rem);
-  border: 1px solid var(--stage-line);
-  border-radius: .8rem;
-  background: var(--bg-surface);
-  animation: stage-enter .45s cubic-bezier(.2, .8, .3, 1) both;
+/* Quizizz-Style Top 3 Stepped Podium Shoutout */
+.podiumStage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(.85rem, 2vw, 1.5rem);
+  width: min(100%, 66rem);
+  margin: clamp(1.25rem, 3vw, 2.25rem) auto 0;
 }
 
-.rankingList li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+.podiumSlot {
+  display: flex;
+  flex: 1 1 14rem;
+  max-width: 19.5rem;
+  min-width: 0;
+  flex-direction: column;
   align-items: center;
-  gap: .85rem;
-  padding-block: .75rem;
-  text-align: left;
-  font-size: clamp(.8rem, 1.6vw, 1.05rem);
+  text-align: center;
+  animation: pedestal-rise .65s cubic-bezier(.2, .8, .3, 1) both;
+}
+
+.podiumSlot[data-rank="1"] {
+  animation-delay: .12s;
+}
+
+.podiumSlot[data-rank="2"] {
+  animation-delay: .04s;
+}
+
+.podiumSlot[data-rank="3"] {
+  animation-delay: .18s;
+}
+
+.podiumIdentity {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: .9rem;
+}
+
+.podiumBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  margin-bottom: .65rem;
+  padding: .28rem .75rem;
+  border-radius: 999px;
+  font-size: clamp(.66rem, 1.05vw, .8rem);
+  font-weight: 750;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.podiumBadge[data-rank="1"] {
+  background: #f5e6bf;
+  border: 1px solid #c59b49;
+  color: #6b4e16;
+}
+
+.podiumBadge[data-rank="2"] {
+  background: #e9eee6;
+  border: 1px solid #9eab9c;
+  color: #2f4234;
+}
+
+.podiumBadge[data-rank="3"] {
+  background: #f5e7da;
+  border: 1px solid #c2986e;
+  color: #6c4322;
+}
+
+.podiumOrderPill {
+  display: inline-flex;
+  align-items: center;
+  padding: .22rem .65rem;
+  border-radius: .5rem;
+  background: var(--stage-accent);
+  color: #fff;
+  font-size: clamp(.72rem, 1vw, .84rem);
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+
+.podiumIdentity h2 {
+  margin-top: .55rem;
+  max-width: 100%;
+  font-weight: 600;
+  font-size: clamp(1.35rem, 2.4vw, 2.15rem);
+  line-height: 1.14;
+  letter-spacing: -.025em;
   overflow-wrap: anywhere;
 }
 
-.rankingList li + li {
-  border-top: 1px solid var(--stage-line);
+.podiumSlot[data-rank="1"] .podiumIdentity h2 {
+  font-size: clamp(1.55rem, 2.8vw, 2.45rem);
 }
 
-.rankingList li strong {
-  color: var(--stage-accent);
-}
-
-.rankingList small {
-  display: inline-block;
-  margin-left: .4rem;
+.podiumMeta {
+  margin-top: .25rem;
   color: var(--stage-muted);
+  font-size: clamp(.7rem, 1.05vw, .86rem);
+  overflow-wrap: anywhere;
+}
+
+.pedestal {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  padding: 1rem 1rem;
+  border: 1.5px solid var(--stage-line);
+  border-radius: 1.15rem;
+  box-shadow: 0 16px 34px -22px rgba(27, 50, 36, .32);
+}
+
+.pedestal[data-rank="1"] {
+  min-height: clamp(8.5rem, 16vh, 11rem);
+  background: linear-gradient(180deg, #fdf3d7 0%, #e7cc82 100%);
+  border-color: #c59b49;
+}
+
+.pedestal[data-rank="2"] {
+  min-height: clamp(6.6rem, 12.5vh, 8.5rem);
+  background: linear-gradient(180deg, #f5f7f2 0%, #dce3d7 100%);
+  border-color: #9eab9c;
+}
+
+.pedestal[data-rank="3"] {
+  min-height: clamp(5.3rem, 10vh, 6.85rem);
+  background: linear-gradient(180deg, #f9efe5 0%, #e6ccb3 100%);
+  border-color: #c2986e;
+}
+
+.pedestalRank {
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 3.4vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--stage-ink);
+}
+
+.pedestalScore {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .35rem;
+  padding: .3rem .85rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .86);
+  border: 1px solid rgba(37, 49, 38, .12);
+}
+
+.pedestalScore strong {
+  color: var(--stage-accent);
+  font-size: clamp(1rem, 1.65vw, 1.4rem);
+  font-weight: 750;
+}
+
+.pedestalScore span {
+  color: var(--stage-muted);
+  font-size: clamp(.68rem, 1vw, .82rem);
+  font-weight: 600;
+}
+
+/* Runners-Up List (#4 and below) */
+.runnerSection {
+  max-width: 52rem;
+  width: 100%;
+  margin: 2rem auto 0;
+  text-align: left;
+  animation: stage-enter .5s cubic-bezier(.2, .8, .3, 1) both;
+}
+
+.runnerHeading {
+  margin-bottom: .75rem;
+  text-align: center;
+  color: var(--stage-accent);
+  font-size: .78rem;
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.runnerList {
+  display: grid;
+  gap: .55rem;
+}
+
+.runnerRow {
+  display: grid;
+  grid-template-columns: 3.1rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .8rem;
+  padding: .7rem 1rem;
+  border: 1px solid var(--stage-line);
+  border-radius: .9rem;
+  background: rgba(255, 253, 246, .95);
+  box-shadow: 0 4px 14px -10px rgba(27, 50, 36, .18);
+}
+
+.runnerRank {
+  display: inline-flex;
+  height: 2.15rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: .65rem;
+  background: var(--runway-sage);
+  color: var(--stage-accent);
+  font-size: .92rem;
+  font-weight: 750;
+}
+
+.runnerInfo {
+  min-width: 0;
+}
+
+.runnerNameRow {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.runnerNameRow strong {
+  font-size: clamp(.9rem, 1.4vw, 1.05rem);
+  font-weight: 650;
+  color: var(--stage-ink);
+  overflow-wrap: anywhere;
+}
+
+.runnerTieBadge {
+  display: inline-flex;
+  padding: .1rem .45rem;
+  border-radius: 999px;
+  background: var(--status-danger-soft);
+  color: var(--status-danger);
+  font-size: .65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.runnerMeta {
+  margin-top: .1rem;
+  color: var(--stage-muted);
+  font-size: .75rem;
+  overflow-wrap: anywhere;
+}
+
+.runnerScorePill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .3rem;
+  padding: .35rem .75rem;
+  border-radius: 999px;
+  background: var(--runway-sage);
+  border: 1px solid var(--stage-line);
+}
+
+.runnerScorePill strong {
+  color: var(--stage-accent);
+  font-size: clamp(.92rem, 1.45vw, 1.15rem);
+  font-weight: 750;
+}
+
+.runnerScorePill span {
+  color: var(--stage-muted);
+  font-size: .72rem;
+  font-weight: 600;
 }
 
 @media (min-width: 640px) {
-  .podiumCard {
-    flex-basis: min(31%, 21rem);
+  .podiumSlot[data-rank="2"] {
+    order: 1;
   }
 
-  .reveal .podiumCard:only-child {
-    flex-basis: min(90%, 25rem);
-  }
-}
-
-@media (min-width: 640px) and (max-height: 820px) {
-  .stage[data-phase="reveal"] .screen,
-  .screen[data-wide="true"] {
-    padding-block: 1.15rem;
+  .podiumSlot[data-rank="1"] {
+    order: 2;
+    flex-grow: 1.12;
+    max-width: 22rem;
+    z-index: 2;
   }
 
-  .reveal h1,
-  .results h1 {
-    font-size: clamp(2.45rem, 7.6vh, 4.4rem);
-  }
-
-  .portrait {
-    max-height: 19vh;
-  }
-
-  .podiumInfo {
-    padding-block: .8rem;
-  }
-
-  .podiumInfo h2 {
-    font-size: clamp(1.35rem, 3.9vh, 2.2rem);
+  .podiumSlot[data-rank="3"] {
+    order: 3;
   }
 }
 
@@ -362,15 +596,40 @@
     padding-block: 1.4rem;
   }
 
-  .podiumCard {
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-    grid-template-rows: 1fr;
+  .podiumStage {
+    flex-direction: column;
+    align-items: stretch;
   }
 
-  .portrait {
-    height: 100%;
-    min-height: 7rem;
-    aspect-ratio: auto;
+  .podiumSlot {
+    max-width: none;
+    flex: none;
+    border: 1px solid var(--stage-line);
+    border-radius: 1rem;
+    background: var(--bg-surface);
+    padding: .9rem;
+  }
+
+  .podiumIdentity {
+    padding-bottom: .7rem;
+  }
+
+  .pedestal {
+    min-height: auto !important;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: .7rem .9rem;
+  }
+
+  .runnerRow {
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+    gap: .6rem;
+    padding: .65rem .75rem;
+  }
+
+  .runnerScorePill {
+    grid-column: 1 / -1;
+    justify-self: end;
   }
 }
 
@@ -379,7 +638,8 @@
   .clock span,
   .reveal,
   .results,
-  .rankingList {
+  .podiumSlot,
+  .runnerSection {
     animation: none;
   }
 }
@@ -387,6 +647,11 @@
 @keyframes stage-enter {
   from { opacity: 0; transform: translateY(.85rem); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pedestal-rise {
+  from { opacity: 0; transform: translateY(1.25rem) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes stage-beat {

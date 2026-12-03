@@ -7,7 +7,6 @@ import {
   ParticipantCard,
   type PublicParticipantSummary,
 } from "@/components/voter/ParticipantCard";
-import { ParticipantAvatar } from "@/components/voter/ParticipantAvatar";
 import { WalletBar } from "@/components/voter/WalletBar";
 import { ButtonLink } from "@/components/ui/Button";
 import { RunwayMark } from "@/components/ui/RunwayMark";
@@ -226,14 +225,14 @@ export function VoterHomeClient() {
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
-                <ParticipantAvatar
-                  name={onStageParticipant.name}
-                  photoUrl={onStageParticipant.photoUrl}
-                  sizeClass="size-16 sm:size-20 shrink-0"
-                  roundedClass="rounded-xl border border-gold/35"
-                  loading="eager"
-                  editorial
-                />
+                <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl bg-action text-white shadow-xs sm:size-16">
+                  <span className="text-[10px] font-semibold uppercase tracking-widest opacity-80">
+                    No.
+                  </span>
+                  <span className="tabular-nums text-lg font-bold leading-none sm:text-xl">
+                    #{String(onStageParticipant.orderNo).padStart(2, "0")}
+                  </span>
+                </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-gold">
@@ -242,9 +241,6 @@ export function VoterHomeClient() {
                         <span className="relative inline-flex size-2 rounded-full bg-gold" />
                       </span>
                       Sedang Tampil di Panggung
-                    </span>
-                    <span className="rounded-md bg-action px-2 py-0.5 text-[11px] font-bold tracking-wider text-white">
-                      #{String(onStageParticipant.orderNo).padStart(2, "0")}
                     </span>
                   </div>
                   <h2 className="font-editorial mt-1 truncate text-xl font-semibold tracking-tight text-ink sm:text-2xl">

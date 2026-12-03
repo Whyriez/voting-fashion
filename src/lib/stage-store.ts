@@ -22,7 +22,7 @@ function createDefaultStageState(): StageState {
     revealDurationMs: DEFAULT_REVEAL_DURATION_MS,
     countdownEndsAt: null,
     revealStartedAt: null,
-    showAllRanks: false,
+    showAllRanks: true,
     show: null,
     updatedAt: new Date().toISOString(),
   };
@@ -162,7 +162,7 @@ export async function startStageAnnouncement(input?: {
       revealDurationMs,
       countdownEndsAt: null,
       revealStartedAt: null,
-      showAllRanks: false,
+      showAllRanks: true,
       show: snapshotResult.show,
     });
     return { ok: true, state };
@@ -174,7 +174,7 @@ export async function startStageAnnouncement(input?: {
     revealDurationMs,
     countdownEndsAt: Date.now() + countdownSeconds * 1000,
     revealStartedAt: null,
-    showAllRanks: false,
+    showAllRanks: true,
     show: snapshotResult.show,
   });
   return { ok: true, state };
@@ -224,7 +224,7 @@ export function resetStage(): StageState {
     phase: "waiting",
     countdownEndsAt: null,
     revealStartedAt: null,
-    showAllRanks: false,
+    showAllRanks: true,
     show: null,
   });
 }

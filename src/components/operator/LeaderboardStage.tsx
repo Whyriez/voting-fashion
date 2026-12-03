@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Expand, Minimize, Trophy } from "lucide-react";
-import { ParticipantAvatar } from "@/components/voter/ParticipantAvatar";
+import { Crown, Expand, Medal, Minimize, Trophy } from "lucide-react";
 import type { ParticipantRanking } from "@/lib/scoring";
 import {
   resolveEffectiveStage,
   STAGE_CHANNEL_NAME,
+  type StagePhase,
   type StageStateResponse,
 } from "@/lib/stage-types";
 import styles from "./LeaderboardStage.module.css";
@@ -17,32 +17,66 @@ const scoreFormat = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 2,
 });
 
-function StageCard({ participant }: { participant: ParticipantRanking }) {
+function RevealCard({ participant }: { participant: ParticipantRanking }) {
   return (
-    <article className={styles.podiumCard} data-first={participant.rank === 1}>
-      <ParticipantAvatar
-        name={participant.name}
-        photoUrl={participant.photoUrl}
-        sizeClass={styles.portrait}
-        roundedClass="rounded-none border-0"
-        loading="eager"
-        editorial
-      />
-      <div className={styles.podiumInfo}>
-        <p className={styles.rankMark}>
-          {participant.rank === 1 && <Trophy className="size-4" aria-hidden="true" />}
-          Peringkat {participant.rank}
-          {participant.isTied && " • Seri"}
-        </p>
+    <article className={styles.revealCard} data-first={participant.rank === 1}>
+      <div className={styles.revealInfo}>
+        <div className={styles.revealTopRow}>
+          <p className={styles.rankMark}>
+            {participant.rank === 1 && <Trophy className="size-4" aria-hidden="true" />}
+            Peringkat {participant.rank}
+            {participant.isTied && " • Seri"}
+          </p>
+          <span className={`${styles.orderPill} tabular-nums`}>
+            No. {String(participant.orderNo).padStart(2, "0")}
+          </span>
+        </div>
         <h2 className="font-editorial">{participant.name}</h2>
-        <p className={styles.participantMeta}>
-          No. {String(participant.orderNo).padStart(2, "0")}
-          {participant.category && ` · ${participant.category}`}
-        </p>
+        {participant.category && (
+          <p className={styles.participantMeta}>{participant.category}</p>
+        )}
         <p className={styles.score}>
           <strong>{scoreFormat.format(participant.weightedTotalScore)}</strong>
           <span>Skor berbobot</span>
         </p>
+      </div>
+    </article>
+  );
+}
+
+function PodiumShoutoutCard({ participant }: { participant: ParticipantRanking }) {
+  const rankTier = participant.rank <= 3 ? participant.rank : 3;
+  const RankIcon = rankTier === 1 ? Crown : Medal;
+
+  return (
+    <article className={styles.podiumSlot} data-rank={rankTier}>
+      <div className={styles.podiumIdentity}>
+        <span className={styles.podiumBadge} data-rank={rankTier}>
+          <RankIcon className="size-3.5" aria-hidden="true" />
+          Juara {participant.rank}
+          {participant.isTied && " • Seri"}
+        </span>
+
+        <span className={`${styles.podiumOrderPill} tabular-nums`}>
+          No. {String(participant.orderNo).padStart(2, "0")}
+        </span>
+
+        <h2 className="font-editorial" title={participant.name}>
+          {participant.name}
+        </h2>
+        {participant.category && (
+          <p className={styles.podiumMeta}>{participant.category}</p>
+        )}
+      </div>
+
+      <div className={styles.pedestal} data-rank={rankTier}>
+        <span className={styles.pedestalRank}>#{participant.rank}</span>
+        <div className={styles.pedestalScore}>
+          <strong className="tabular-nums">
+            {scoreFormat.format(participant.weightedTotalScore)}
+          </strong>
+          <span>poin</span>
+        </div>
       </div>
     </article>
   );
@@ -183,17 +217,31 @@ export function LeaderboardStage({
     }
   }, [resolved.effectivePhase, resolved.activeRank]);
 
-  // Scroll smoothly to full rankings list when operator toggles it on, or back to top when hidden/reset
+  const prevPhaseRef = useRef<StagePhase>(resolved.effectivePhase);
+  const prevShowAllRanksRef = useRef<boolean>(stageState.showAllRanks);
+
+  // Keep Top 3 Podium centered on arrival; only scroll to #4+ when explicitly toggled on while in results
   useEffect(() => {
+    const prevPhase = prevPhaseRef.current;
+    const prevShowAll = prevShowAllRanksRef.current;
+    prevPhaseRef.current = resolved.effectivePhase;
+    prevShowAllRanksRef.current = stageState.showAllRanks;
+
     if (resolved.effectivePhase === "waiting") {
       stageRef.current?.scrollTo({ top: 0, behavior: "smooth" });
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
-    if (resolved.effectivePhase === "results" && stageState.showAllRanks) {
+    if (resolved.effectivePhase === "results" && prevPhase !== "results") {
+      stageRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (resolved.effectivePhase === "results" && !prevShowAll && stageState.showAllRanks) {
       rankingSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else if (resolved.effectivePhase === "results" && !stageState.showAllRanks) {
+    } else if (resolved.effectivePhase === "results" && prevShowAll && !stageState.showAllRanks) {
       stageRef.current?.scrollTo({ top: 0, behavior: "smooth" });
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -201,6 +249,7 @@ export function LeaderboardStage({
 
   const FullscreenIcon = fullscreen ? Minimize : Expand;
   const show = stageState.show;
+  const otherRankings = show ? show.rankings.filter((participant) => participant.rank > 3) : [];
 
   return (
     <div
@@ -272,11 +321,11 @@ export function LeaderboardStage({
                     Hasil sementara · Voting masih dibuka
                   </p>
                 )}
-                <div className={styles.podium}>
+                <div className={styles.revealGrid}>
                   {show.podium
                     .filter((participant) => participant.rank === resolved.activeRank)
                     .map((participant) => (
-                      <StageCard
+                      <RevealCard
                         key={participant.participantId}
                         participant={participant}
                       />
@@ -288,40 +337,55 @@ export function LeaderboardStage({
           {resolved.effectivePhase === "results" && show && (
             <div className={styles.results}>
               <h1 className="font-editorial" ref={headingRef} tabIndex={-1}>
-                Hasil <em>Voting</em>
+                Podium <em>Juara</em>
               </h1>
               {show.votingOpen && (
                 <p className={styles.provisional}>
                   Hasil sementara · Voting masih dibuka
                 </p>
               )}
-              <div className={styles.podium}>
+
+              <div className={styles.podiumStage} aria-label="Podium 3 besar">
                 {show.podium.map((participant) => (
-                  <StageCard
+                  <PodiumShoutoutCard
                     key={participant.participantId}
                     participant={participant}
                   />
                 ))}
               </div>
 
-              {stageState.showAllRanks && (
+              {stageState.showAllRanks && otherRankings.length > 0 && (
                 <section
                   ref={rankingSectionRef}
-                  className={styles.rankingList}
+                  className={styles.runnerSection}
                   id="stage-rankings"
-                  aria-label="Semua peringkat"
+                  aria-label="Peringkat lainnya"
                 >
-                  <ul>
-                    {show.rankings.map((participant) => (
-                      <li key={participant.participantId}>
-                        <strong>#{participant.rank}</strong>
-                        <span>
-                          {participant.name}
-                          {participant.isTied && <small>Seri</small>}
+                  <p className={styles.runnerHeading}>Peringkat Lainnya</p>
+                  <ul className={styles.runnerList}>
+                    {otherRankings.map((participant) => (
+                      <li key={participant.participantId} className={styles.runnerRow}>
+                        <span className={`${styles.runnerRank} tabular-nums`}>
+                          #{participant.rank}
                         </span>
-                        <span className="tabular-nums">
-                          {scoreFormat.format(participant.weightedTotalScore)}
-                        </span>
+                        <div className={styles.runnerInfo}>
+                          <div className={styles.runnerNameRow}>
+                            <strong>{participant.name}</strong>
+                            {participant.isTied && (
+                              <span className={styles.runnerTieBadge}>Seri</span>
+                            )}
+                          </div>
+                          <p className={styles.runnerMeta}>
+                            No. {String(participant.orderNo).padStart(2, "0")}
+                            {participant.category && ` · ${participant.category}`}
+                          </p>
+                        </div>
+                        <div className={styles.runnerScorePill}>
+                          <strong className="tabular-nums">
+                            {scoreFormat.format(participant.weightedTotalScore)}
+                          </strong>
+                          <span>poin</span>
+                        </div>
                       </li>
                     ))}
                   </ul>

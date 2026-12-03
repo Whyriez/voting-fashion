@@ -503,15 +503,15 @@ export function LeaderboardControlClient({
                         showAllRanks: !stageState.showAllRanks,
                       },
                       stageState.showAllRanks
-                        ? "Daftar seluruh peringkat disembunyikan dari layar."
-                        : "Seluruh daftar peringkat kini ditampilkan di layar."
+                        ? "Daftar peringkat (#4+) disembunyikan dari layar."
+                        : "Daftar peringkat (#4+) kini ditampilkan di layar."
                     )
                   }
                 >
                   <ListOrdered className="h-4 w-4" />
                   {stageState.showAllRanks
-                    ? "Sembunyikan Semua Peringkat"
-                    : "Tampilkan Semua Peringkat"}
+                    ? "Sembunyikan Daftar #4+"
+                    : "Tampilkan Daftar #4+"}
                 </Button>
 
                 <Button
@@ -586,7 +586,7 @@ export function LeaderboardControlClient({
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[var(--text-secondary)]">Daftar Semua Peringkat</dt>
+                  <dt className="text-[var(--text-secondary)]">Daftar Peringkat (#4+)</dt>
                   <dd className="font-semibold text-[var(--text-primary)]">
                     {stageState.showAllRanks ? "Ditampilkan" : "Disembunyikan"}
                   </dd>

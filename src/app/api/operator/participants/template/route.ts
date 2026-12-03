@@ -14,7 +14,6 @@ export async function GET() {
       name: "Alya Putri",
       category: "BPS Provinsi",
       outfitTitle: "Kain Karawo Kontemporer",
-      photoUrl: "",
       isActiveLabel: "Ya",
     },
     {
@@ -22,7 +21,6 @@ export async function GET() {
       name: "Raka Pratama",
       category: "BPS Kabupaten/Kota",
       outfitTitle: "Tenun Modern Monokrom",
-      photoUrl: "",
       isActiveLabel: "Ya",
     },
   ]);

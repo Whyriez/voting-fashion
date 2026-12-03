@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Building2, ChevronDown, Upload, X } from "lucide-react";
-import { DEFAULT_PARTICIPANT_PHOTO } from "@/components/voter/ParticipantAvatar";
+import { Building2, ChevronDown } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -44,7 +43,6 @@ export function ParticipantFormModal({
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
   const [outfitTitle, setOutfitTitle] = useState("");
-  const [photoUrl, setPhotoUrl] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [isOnStage, setIsOnStage] = useState(false);
 
@@ -52,7 +50,6 @@ export function ParticipantFormModal({
   const [loadingSatkers, setLoadingSatkers] = useState(false);
   const [customCategoryMode, setCustomCategoryMode] = useState(false);
 
-  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,7 +61,6 @@ export function ParticipantFormModal({
       setName(editing.name);
       setCategory(editing.category ?? "");
       setOutfitTitle(editing.outfitTitle ?? "");
-      setPhotoUrl(editing.photoUrl ?? "");
       setIsActive(editing.isActive);
       setIsOnStage(editing.isOnStage);
     } else {
@@ -72,7 +68,6 @@ export function ParticipantFormModal({
       setName("");
       setCategory("");
       setOutfitTitle("");
-      setPhotoUrl("");
       setIsActive(true);
       setIsOnStage(false);
     }
@@ -114,34 +109,6 @@ export function ParticipantFormModal({
     }
   }, [open, loadingSatkers, category, satkerNames]);
 
-  async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setError(null);
-    setUploading(true);
-
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const res = await fetch("/api/operator/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(data.error || "Gagal mengunggah foto.");
-        return;
-      }
-      setPhotoUrl(data.url);
-    } catch {
-      setError("Koneksi gagal saat mengunggah foto.");
-    } finally {
-      setUploading(false);
-      e.target.value = "";
-    }
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -153,7 +120,6 @@ export function ParticipantFormModal({
         name,
         category: category.trim(),
         outfitTitle: outfitTitle.trim(),
-        photoUrl: photoUrl.trim(),
         isActive,
         isOnStage,
       };
@@ -195,8 +161,8 @@ export function ParticipantFormModal({
       open={open}
       onClose={onClose}
       title={editing ? "Edit Peserta" : "Tambah Peserta"}
-      subtitle="Lengkapi nomor urut, asal satuan kerja, tema busana, dan foto peserta."
-      maxWidthClass="max-w-2xl"
+      subtitle="Lengkapi nomor urut, nama peserta, asal satuan kerja, dan tema busana."
+      maxWidthClass="max-w-xl"
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
@@ -296,79 +262,7 @@ export function ParticipantFormModal({
           />
         </div>
 
-        {/* Section 3: Foto Peserta */}
-        <div className="rounded-xl border border-hairline bg-canvas/75 p-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted">
-              Foto Peserta (Opsional)
-            </span>
-            <span
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                photoUrl
-                  ? "bg-success-soft text-success"
-                  : "bg-subtle text-muted"
-              }`}
-            >
-              {photoUrl ? "Foto Kustom" : "Foto Default"}
-            </span>
-          </div>
-
-          <div className="mt-3 flex flex-col gap-3.5 sm:flex-row sm:items-start">
-            <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-hairline bg-subtle">
-              <img
-                src={photoUrl || DEFAULT_PARTICIPANT_PHOTO}
-                alt="Preview peserta"
-                className="h-full w-full object-cover object-[center_25%]"
-              />
-              {photoUrl && (
-                <button
-                  type="button"
-                  onClick={() => setPhotoUrl("")}
-                  aria-label="Hapus foto kustom"
-                  title="Hapus foto kustom"
-                  className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-black/70 text-white transition-colors hover:bg-black"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              )}
-            </div>
-
-            <div className="min-w-0 flex-1 space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-hairline bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-subtle">
-                  <Upload className="h-3.5 w-3.5 text-action" />
-                  <span>{uploading ? "Mengunggah..." : "Unggah Foto (Maks 2MB)"}</span>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleFileUpload}
-                    disabled={uploading}
-                    className="hidden"
-                  />
-                </label>
-                {photoUrl && (
-                  <button
-                    type="button"
-                    onClick={() => setPhotoUrl("")}
-                    className="text-xs font-medium text-muted underline-offset-2 hover:text-ink hover:underline"
-                  >
-                    Gunakan foto default
-                  </button>
-                )}
-              </div>
-
-              <Input
-                name="photoUrl"
-                placeholder="Atau tempel URL foto: https://..."
-                value={photoUrl}
-                onChange={(e) => setPhotoUrl(e.target.value)}
-                hint="Tidak wajib diisi. Jika kosong, foto default runway digunakan otomatis."
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Section 4: Status Tampil */}
+        {/* Status Tampil */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-hairline bg-canvas/75 px-4 py-3 transition-colors hover:border-action/35">
             <div className="min-w-0">
@@ -418,7 +312,7 @@ export function ParticipantFormModal({
           <Button
             variant="secondary"
             onClick={onClose}
-            disabled={saving || uploading}
+            disabled={saving}
             className="w-full sm:w-auto"
           >
             Batal
@@ -426,7 +320,6 @@ export function ParticipantFormModal({
           <Button
             type="submit"
             loading={saving}
-            disabled={uploading}
             className="w-full sm:w-auto"
           >
             {editing ? "Simpan Perubahan" : "Tambah Peserta"}

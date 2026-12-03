@@ -21,7 +21,6 @@ import {
   type ParticipantItem,
 } from "@/components/operator/ParticipantFormModal";
 import { ParticipantImportModal } from "@/components/operator/ParticipantImportModal";
-import { ParticipantAvatar } from "@/components/voter/ParticipantAvatar";
 
 export default function OperatorParticipantsPage() {
   const { showToast } = useToast();
@@ -134,7 +133,7 @@ export default function OperatorParticipantsPage() {
             Daftar Peserta
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Kelola nomor urut tampil, foto, dan tandai peserta yang sedang berada di panggung.
+            Kelola nomor urut tampil, satuan kerja, dan tandai peserta yang sedang berada di panggung.
           </p>
         </div>
 
@@ -233,22 +232,14 @@ export default function OperatorParticipantsPage() {
                       #{String(item.orderNo).padStart(2, "0")}
                     </td>
                     <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <ParticipantAvatar
-                          name={item.name}
-                          photoUrl={item.photoUrl}
-                          sizeClass="h-14 w-11"
-                          roundedClass="rounded-xl"
-                        />
-                        <div className="min-w-0">
-                          <p className="truncate font-semibold text-[var(--text-primary)]">
-                            {item.name}
-                          </p>
-                          <p className="truncate text-xs text-[var(--text-secondary)]">
-                            {[item.category, item.outfitTitle].filter(Boolean).join(" • ") ||
-                              "Tanpa keterangan busana"}
-                          </p>
-                        </div>
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-[var(--text-primary)]">
+                          {item.name}
+                        </p>
+                        <p className="truncate text-xs text-[var(--text-secondary)]">
+                          {[item.category, item.outfitTitle].filter(Boolean).join(" • ") ||
+                            "Tanpa keterangan busana"}
+                        </p>
                       </div>
                     </td>
                     <td className="px-4 py-3.5">

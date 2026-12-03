@@ -29,6 +29,7 @@ const HEADER_ALIASES: Record<string, HeaderKey> = {
   kategori: "category",
   asal: "category",
   satker: "category",
+  "satuan kerja": "category",
   category: "category",
   "nama busana": "outfitTitle",
   busana: "outfitTitle",
