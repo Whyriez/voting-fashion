@@ -37,7 +37,7 @@ export function ParticipantCard({
           roundedClass="rounded-none border-0"
           editorial
         />
-        <span className="absolute left-1.5 top-1.5 rounded-md bg-[#26171b] px-2 py-1 text-[10px] font-bold tracking-wider text-[#fff5e7] sm:left-3 sm:top-3 sm:px-2.5 sm:py-1.5 sm:text-xs">
+        <span className="absolute left-1.5 top-1.5 rounded-md bg-action px-2 py-1 text-[10px] font-bold tracking-wider text-white sm:left-3 sm:top-3 sm:px-2.5 sm:py-1.5 sm:text-xs">
           #{orderText}
         </span>
       </div>
@@ -47,7 +47,7 @@ export function ParticipantCard({
             <Sparkles className="size-3.5" /> Sedang tampil
           </span>
         )}
-        <h3 className="font-editorial text-[1.42rem] font-semibold leading-[1.05] tracking-tight sm:text-[1.7rem]">{participant.name}</h3>
+        <h3 className="text-[1.08rem] font-semibold leading-tight tracking-[-0.026em] sm:text-xl">{participant.name}</h3>
         {(participant.outfitTitle || participant.category) && (
           <p className="mt-1.5 text-xs leading-relaxed text-muted [overflow-wrap:anywhere]">
             {[participant.outfitTitle, participant.category].filter(Boolean).join(" • ")}

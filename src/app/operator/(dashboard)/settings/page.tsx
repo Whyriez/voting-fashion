@@ -298,7 +298,7 @@ export default function OperatorSettingsPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-gold)]">
           Kontrol Acara
         </p>
-        <h1 className="font-editorial mt-1 text-2xl font-semibold text-[var(--text-primary)] sm:text-3xl">
+        <h1 className="page-title mt-1">
           Pengaturan & Sesi Voting
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
@@ -317,7 +317,7 @@ export default function OperatorSettingsPage() {
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2.5">
-              <h2 className="font-editorial text-xl font-semibold text-[var(--text-primary)]">
+              <h2 className="section-title">
                 Status Sesi Voting
               </h2>
               <Badge variant={votingOpen ? "success" : "danger"}>
@@ -348,7 +348,7 @@ export default function OperatorSettingsPage() {
       <Card className="p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1 space-y-1">
-            <h2 className="font-editorial text-lg font-semibold text-[var(--text-primary)]">
+            <h2 className="text-lg font-semibold tracking-tight">
               Bagikan Link Voting Penonton
             </h2>
             <p className="text-xs text-[var(--text-secondary)]">
@@ -376,7 +376,7 @@ export default function OperatorSettingsPage() {
 
       {/* Event Config Form */}
       <Card className="p-6">
-        <h2 className="font-editorial text-lg font-semibold text-[var(--text-primary)]">
+        <h2 className="text-lg font-semibold tracking-tight">
           Identitas Acara & Aturan Penilaian
         </h2>
         <form onSubmit={handleSaveForm} className="mt-4 space-y-4">
@@ -516,7 +516,7 @@ export default function OperatorSettingsPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <CalendarClock className="h-5 w-5 text-[var(--accent-gold)]" />
-            <h2 className="font-editorial text-lg font-semibold text-[var(--text-primary)]">
+            <h2 className="text-lg font-semibold tracking-tight">
               Jadwal Registrasi Akun Penonton
             </h2>
           </div>
@@ -644,7 +644,7 @@ export default function OperatorSettingsPage() {
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-[var(--status-danger)]">
               <AlertTriangle className="h-4 w-4" />
-              <h2 className="font-editorial text-lg font-semibold">
+              <h2 className="text-lg font-semibold tracking-tight">
                 Zona Bahaya — Reset Data Voting
               </h2>
             </div>

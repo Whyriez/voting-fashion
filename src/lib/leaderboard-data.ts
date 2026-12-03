@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { DEFAULT_EVENT_NAME } from "@/lib/event-brand.mjs";
 import {
   calculateLeaderboard,
   type NormalizedCriterion,
@@ -27,7 +28,7 @@ export async function getOperatorLeaderboardData(): Promise<LeaderboardPayload> 
       update: {},
       create: {
         id: 1,
-        eventName: "Runway Night 2026",
+        eventName: DEFAULT_EVENT_NAME,
         eventSubtitle: "Berikan penilaian Anda untuk setiap peserta",
         votingOpen: false,
         allowEditVote: true,

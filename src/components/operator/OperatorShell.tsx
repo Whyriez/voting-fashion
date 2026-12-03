@@ -90,11 +90,11 @@ export function OperatorShell({
   const sidebarContent = (
     <div className="flex min-h-0 flex-1 flex-col justify-between gap-6 overflow-y-auto p-4">
       <div className="space-y-5">
-        <div className="flex items-center gap-3 border-b border-[#f1c79532] px-1 pb-5">
+        <div className="flex items-center gap-3 border-b border-hairline px-1 pb-5">
           <RunwayMark />
           <div className="min-w-0">
-            <p className="editorial-label text-[var(--runway-gold)]">Operator</p>
-            <p className="font-editorial mt-0.5 line-clamp-2 text-xl font-semibold leading-tight [overflow-wrap:anywhere]" title={eventName}>
+            <p className="editorial-label text-action">Operator</p>
+            <p className="mt-0.5 line-clamp-2 text-base font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]" title={eventName}>
               {eventName}
             </p>
           </div>
@@ -112,8 +112,8 @@ export function OperatorShell({
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${
                   active
-                    ? "bg-[#f1c79523] text-[var(--runway-gold)]"
-                    : "text-[#e5d5ce] hover:bg-white/10 hover:text-[var(--runway-ivory)]"
+                    ? "bg-action text-white"
+                    : "text-muted hover:bg-surface/70 hover:text-ink"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -124,12 +124,12 @@ export function OperatorShell({
         </nav>
       </div>
 
-      <div className="space-y-3 border-t border-[#f1c79532] pt-4">
+      <div className="space-y-3 border-t border-hairline pt-4">
         <Link
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-10 items-center justify-between rounded-lg border border-[#f1c79532] px-3 py-2 text-xs font-semibold text-[#e5d5ce] hover:bg-white/10"
+          className="flex min-h-10 items-center justify-between rounded-lg border border-hairline bg-surface/60 px-3 py-2 text-xs font-semibold text-action hover:bg-surface"
         >
           <span>Lihat Halaman Voting</span>
           <ExternalLink className="h-3.5 w-3.5" />
@@ -139,7 +139,7 @@ export function OperatorShell({
           <p className="truncate text-xs font-semibold">
             {operator.name}
           </p>
-          <p className="truncate text-[11px] text-[#e5d5ce]">
+          <p className="truncate text-[11px] text-muted">
             @{operator.username}
           </p>
         </div>
@@ -161,7 +161,7 @@ export function OperatorShell({
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-[var(--runway-dark)] text-[var(--runway-ivory)] lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-hairline bg-sage text-ink lg:flex">
         {sidebarContent}
       </aside>
 
@@ -169,7 +169,7 @@ export function OperatorShell({
       <dialog
         ref={mobileMenu}
         aria-label="Menu operator"
-        className="m-0 h-dvh max-h-none w-[min(18rem,90vw)] bg-[var(--runway-dark)] text-[var(--runway-ivory)] backdrop:bg-black/55 open:flex open:flex-col"
+        className="m-0 h-dvh max-h-none w-[min(18rem,90vw)] bg-sage text-ink backdrop:bg-black/40 open:flex open:flex-col"
         onClick={(event) => { if (event.target === event.currentTarget) mobileMenu.current?.close(); }}
       >
         <div className="flex justify-end px-3 pt-3">
@@ -177,7 +177,7 @@ export function OperatorShell({
             type="button"
             onClick={() => mobileMenu.current?.close()}
             aria-label="Tutup menu"
-            className="grid size-10 place-items-center rounded-lg hover:bg-white/10"
+            className="grid size-10 place-items-center rounded-lg hover:bg-surface/70"
           >
             <X className="size-5" />
           </button>

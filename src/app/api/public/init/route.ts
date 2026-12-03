@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { DEFAULT_EVENT_NAME, resolveEventName } from "@/lib/event-brand.mjs";
 import { evaluateRegistrationWindow } from "@/lib/registration";
 import { getVoterSession } from "@/lib/voter-auth";
 
@@ -12,7 +13,7 @@ export async function GET() {
       update: {},
       create: {
         id: 1,
-        eventName: "Runway Night 2026",
+        eventName: DEFAULT_EVENT_NAME,
         eventSubtitle: "Berikan penilaian Anda untuk setiap peserta",
         votingOpen: false,
         allowEditVote: true,
@@ -88,7 +89,7 @@ export async function GET() {
   return NextResponse.json(
     {
       event: {
-        eventName: eventSetting.eventName,
+        eventName: resolveEventName(eventSetting.eventName),
         eventSubtitle: eventSetting.eventSubtitle,
         votingOpen: eventSetting.votingOpen,
         allowEditVote: eventSetting.allowEditVote,

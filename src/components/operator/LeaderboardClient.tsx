@@ -124,7 +124,7 @@ export function LeaderboardClient() {
           <p className="editorial-label text-gold">
             Rekap Voting
           </p>
-          <h1 className="font-editorial mt-2 text-[clamp(2.65rem,5.4vw,4.65rem)] font-medium leading-[.98] tracking-tight">
+          <h1 className="page-title mt-2">
             Klasemen peserta
           </h1>
           <p className="mt-2 text-xs text-muted">
@@ -164,21 +164,21 @@ export function LeaderboardClient() {
         </div>
       </div>
 
-      <section className="relative isolate flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl bg-[#301820] p-5 text-[var(--runway-ivory)] before:absolute before:inset-0 before:-z-10 before:bg-[linear-gradient(90deg,#301820_25%,#301820c7_65%,#30182069),url('/images/runway-editorial.webp')] before:bg-cover before:bg-[center_37%] sm:p-6">
+      <section className="relative isolate flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border border-hairline bg-sage p-5 text-ink before:absolute before:inset-0 before:-z-10 before:bg-[linear-gradient(90deg,#e6eadb_25%,#e6eadbf0_65%,#e6eadb60),url('/images/rona-runway.webp')] before:bg-cover before:bg-[center_36%] sm:p-6">
         <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-[#edc8916b] bg-[#edc8911c] text-[var(--runway-gold)] sm:size-12">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-action/20 bg-surface/75 text-action sm:size-12">
             <MonitorPlay className="size-5" />
           </span>
           <div>
-            <h2 className="font-editorial text-2xl font-semibold leading-tight sm:text-3xl">Panggung pengumuman</h2>
-            <p className="mt-1 max-w-[42ch] text-xs leading-relaxed text-[#f1dbce] sm:text-sm">Tayangkan podium kepada peserta dengan countdown atau langsung buka hasil.</p>
+            <h2 className="section-title">Panggung pengumuman</h2>
+            <p className="mt-1 max-w-[42ch] text-xs leading-relaxed text-muted sm:text-sm">Tayangkan podium kepada peserta dengan countdown atau langsung buka hasil.</p>
           </div>
         </div>
         <Link
           href="/operator/leaderboard/present"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--runway-gold)] px-4 text-sm font-bold text-[#2a1620] hover:bg-[var(--runway-ivory)] sm:w-auto"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-action px-4 text-sm font-bold text-white hover:bg-[var(--action-primary-hover)] sm:w-auto"
         >
           Buka mode panggung <ArrowUpRight className="size-4" />
         </Link>
@@ -263,7 +263,7 @@ export function LeaderboardClient() {
                 <div className="mt-4 flex items-center gap-3">
                   <ParticipantAvatar name={item.name} photoUrl={item.photoUrl} sizeClass="h-14 w-12" roundedClass="rounded-lg" editorial />
                   <div className="min-w-0">
-                    <h2 className="font-editorial text-[1.55rem] font-semibold leading-tight">{item.name}</h2>
+                    <h2 className="text-lg font-semibold leading-tight tracking-tight">{item.name}</h2>
                     {item.category && <p className="text-xs text-muted [overflow-wrap:anywhere]">{item.category}</p>}
                   </div>
                 </div>
@@ -336,7 +336,7 @@ export function LeaderboardClient() {
       {/* Empty State or Full Table */}
       {data.rankings.length === 0 ? (
         <Card className="p-10 text-center">
-          <p className="font-editorial text-lg font-semibold text-[var(--text-primary)]">
+          <p className="text-lg font-semibold tracking-tight">
             Belum Ada Peserta Aktif
           </p>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
@@ -345,7 +345,7 @@ export function LeaderboardClient() {
         </Card>
       ) : !hasVotes ? (
         <Card className="p-10 text-center">
-          <p className="font-editorial text-lg font-semibold text-[var(--text-primary)]">
+          <p className="text-lg font-semibold tracking-tight">
             Belum Ada Poin Penonton yang Masuk
           </p>
           <p className="mx-auto mt-1 max-w-md text-sm text-[var(--text-secondary)]">
@@ -359,7 +359,7 @@ export function LeaderboardClient() {
       ) : (
         <Card className="overflow-hidden">
           <div className="flex items-center justify-between gap-2 px-4 py-4 sm:px-5">
-            <h2 className="font-editorial text-2xl font-semibold">Rincian peringkat</h2>
+            <h2 className="section-title">Rincian peringkat</h2>
             <span className="text-right text-xs text-muted">{data.rankings.length} peserta aktif</span>
           </div>
           <div className="divide-y divide-hairline border-t border-hairline md:hidden">

@@ -102,7 +102,7 @@ export default function OperatorCriteriaPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-gold)]">
             Komponen Penilaian
           </p>
-          <h1 className="font-editorial mt-1 text-2xl font-semibold text-[var(--text-primary)] sm:text-3xl">
+          <h1 className="page-title mt-1">
             Aspek Penilaian
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
@@ -143,7 +143,7 @@ export default function OperatorCriteriaPage() {
         </Card>
       ) : criteria.length === 0 ? (
         <Card className="p-10 text-center">
-          <p className="font-editorial text-lg font-semibold text-[var(--text-primary)]">
+          <p className="text-lg font-semibold tracking-tight">
             Belum Ada Aspek Penilaian
           </p>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">

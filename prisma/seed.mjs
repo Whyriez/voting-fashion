@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { DEFAULT_EVENT_NAME, LEGACY_EVENT_NAMES } from "../src/lib/event-brand.mjs";
 
 function loadEnvIfPresent() {
   const envPath = path.join(process.cwd(), ".env");
@@ -58,7 +59,7 @@ async function main() {
     update: {},
     create: {
       id: 1,
-      eventName: "Runway Night 2026",
+      eventName: DEFAULT_EVENT_NAME,
       eventSubtitle: "Berikan penilaian Anda untuk setiap peserta",
       votingOpen: false,
       allowEditVote: true,
@@ -66,6 +67,11 @@ async function main() {
       pointBudget: 200,
       registrationOpen: true,
     },
+  });
+
+  await prisma.eventSetting.updateMany({
+    where: { id: 1, eventName: { in: LEGACY_EVENT_NAMES } },
+    data: { eventName: DEFAULT_EVENT_NAME },
   });
 
   const defaultCriteria = [

@@ -1,6 +1,7 @@
 import React from "react";
 import { requireOperatorOrRedirect } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { DEFAULT_EVENT_NAME, resolveEventName } from "@/lib/event-brand.mjs";
 import { OperatorShell } from "@/components/operator/OperatorShell";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export default async function OperatorDashboardLayout({
     update: {},
     create: {
       id: 1,
-      eventName: "Runway Night 2026",
+      eventName: DEFAULT_EVENT_NAME,
       eventSubtitle: "Berikan penilaian Anda untuk setiap peserta",
       votingOpen: false,
       allowEditVote: true,
@@ -29,7 +30,7 @@ export default async function OperatorDashboardLayout({
   return (
     <OperatorShell
       operator={operator}
-      initialEventName={eventSetting.eventName}
+      initialEventName={resolveEventName(eventSetting.eventName)}
       initialVotingOpen={eventSetting.votingOpen}
     >
       {children}

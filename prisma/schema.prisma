@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite" // Ubah ke "postgresql" untuk deployment PostgreSQL
+  provider = "postgresql" // Ubah ke "postgresql" untuk deployment PostgreSQL
   url      = env("DATABASE_URL")
 }
 
@@ -18,7 +18,7 @@ model Operator {
 
 model EventSetting {
   id                  Int       @id @default(1) // Singleton row (selalu id = 1)
-  eventName           String    @default("Fashion Show Voting")
+  eventName           String    @default("Rona Runway")
   eventSubtitle       String    @default("Berikan penilaian Anda untuk setiap peserta")
   votingOpen          Boolean   @default(false)
   allowEditVote       Boolean   @default(true)

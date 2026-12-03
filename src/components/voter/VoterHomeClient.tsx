@@ -123,7 +123,7 @@ export function VoterHomeClient() {
     return (
       <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center px-4 py-12 text-center">
         <div className="w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8">
-          <p className="font-editorial text-xl font-semibold text-[var(--text-primary)]">
+          <p className="section-title">
             Koneksi Terganggu
           </p>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
@@ -166,7 +166,7 @@ export function VoterHomeClient() {
           <div className="editorial-shell flex min-h-[4.25rem] items-center justify-between gap-2">
             <Link href="/" className="flex min-w-0 items-center gap-2.5 font-semibold">
               <RunwayMark />
-              <span className="text-sm leading-tight sm:text-base">Voting <span className="max-[360px]:hidden">Acara</span></span>
+              <span className="truncate text-sm leading-tight sm:text-base">{data.event.eventName}</span>
             </Link>
             <div className="flex shrink-0 items-center gap-2">
               <ButtonLink href="/login" variant="ghost" size="sm">Masuk</ButtonLink>
@@ -181,16 +181,16 @@ export function VoterHomeClient() {
       <main className="editorial-shell pb-14 pt-4 sm:pt-7">
         <header className="runway-hero px-6 pb-7 pt-28 sm:px-11 sm:pb-11 lg:px-16 lg:pb-14">
           <div className="min-w-0">
-            <p className="editorial-label mb-4 flex items-center gap-2.5 text-[var(--runway-gold)]">
+            <p className="editorial-label mb-4 flex items-center gap-2.5 text-gold">
               <span className="h-px w-5 bg-current" aria-hidden="true" /> Voting Penonton
             </p>
-            <h1 className="font-editorial font-medium">{data.event.eventName}</h1>
+            <h1 className="font-editorial font-semibold">{data.event.eventName}</h1>
             {data.event.eventSubtitle && (
-              <p className="mt-4 max-w-[38ch] text-sm leading-relaxed text-[#f1ded0] sm:mt-5 sm:text-base">
+              <p className="mt-4 max-w-[38ch] text-sm leading-relaxed text-muted sm:mt-5 sm:text-base">
                 {data.event.eventSubtitle}
               </p>
             )}
-            <a href="#peserta" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--runway-ivory)] px-4 text-sm font-semibold text-ink transition-colors hover:bg-[var(--runway-gold)] sm:mt-7">
+            <a href="#peserta" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-action px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--action-primary-hover)] sm:mt-7">
               Lihat peserta <ArrowDownRight className="size-4" />
             </a>
           </div>
@@ -230,7 +230,7 @@ export function VoterHomeClient() {
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-hairline pb-4 sm:mb-6">
             <div>
               <p className="editorial-label text-gold">{totalCount} Peserta</p>
-              <h2 id="peserta-title" className="font-editorial mt-1 text-4xl font-medium leading-tight tracking-tight sm:text-5xl">Daftar peserta</h2>
+              <h2 id="peserta-title" className="page-title mt-1">Daftar peserta</h2>
             </div>
             {totalCount > 0 && (
               <div className="relative w-full sm:max-w-[19rem]">
@@ -270,7 +270,7 @@ export function VoterHomeClient() {
           {totalCount === 0 ? (
             <div className="rounded-2xl border border-dashed border-hairline bg-surface p-8 text-center sm:p-12">
               <Users className="mx-auto mb-3 size-6 text-gold" />
-              <p className="font-editorial text-2xl font-semibold">Belum ada peserta aktif</p>
+              <p className="section-title">Belum ada peserta aktif</p>
               <p className="mt-1 text-sm text-muted">Panitia sedang menyiapkan daftar peserta acara.</p>
             </div>
           ) : filteredParticipants.length === 0 ? (

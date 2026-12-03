@@ -1,15 +1,15 @@
 .stage {
-  --stage-paper: #fff5e7;
-  --stage-gold: #edc891;
-  --stage-muted: #e0cec2;
-  --stage-line: #f1c7953e;
+  --stage-ink: var(--text-primary);
+  --stage-accent: var(--action-primary);
+  --stage-muted: var(--text-secondary);
+  --stage-line: #c6cdbd;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   gap: clamp(.65rem, 1.8vw, 1.25rem);
   padding: clamp(.65rem, 2vw, 1.85rem);
-  background: #1a1015;
-  color: var(--stage-paper);
+  background: var(--bg-canvas);
+  color: var(--stage-ink);
 }
 
 .stage:fullscreen {
@@ -19,7 +19,7 @@
 }
 
 .stage :focus-visible {
-  outline-color: var(--stage-gold);
+  outline-color: var(--stage-accent);
 }
 
 .screen h1[tabindex="-1"]:focus {
@@ -47,7 +47,7 @@
   padding: .55rem .78rem;
   border: 1px solid var(--stage-line);
   border-radius: .65rem;
-  color: var(--stage-paper);
+  color: var(--stage-ink);
   font-size: .78rem;
   font-weight: 650;
   line-height: 1.25;
@@ -56,22 +56,22 @@
 }
 
 .control:hover {
-  border-color: var(--stage-gold);
-  background-color: #f1c79518;
+  border-color: var(--stage-accent);
+  background-color: var(--runway-sage);
 }
 
 .primary {
   min-height: 3rem;
   padding-inline: 1.1rem;
-  border-color: var(--stage-gold);
-  background: var(--stage-gold);
-  color: #2a1620;
+  border-color: var(--stage-accent);
+  background: var(--stage-accent);
+  color: white;
   font-size: .875rem;
   white-space: nowrap;
 }
 
 .primary:hover:not(:disabled) {
-  background: var(--stage-paper);
+  background: var(--action-primary-hover);
 }
 
 .primary:disabled {
@@ -96,7 +96,7 @@
   border: 1px solid var(--stage-line);
   border-radius: clamp(.85rem, 1.8vw, 1.6rem);
   text-align: center;
-  background: radial-gradient(ellipse at 50% 5%, #8b3f40 0%, #42212c 43%, #211218 88%);
+  background: radial-gradient(ellipse at 50% 16%, #fffaf0, #e6eadb 90%);
 }
 
 .screen::before {
@@ -104,16 +104,16 @@
   z-index: -1;
   inset: 0;
   background:
-    linear-gradient(90deg, #201017da, #20101765 54%, #201017c9),
-    linear-gradient(0deg, #201017f0 4%, transparent 78%),
-    url("/images/runway-editorial.webp") 64% 37% / cover;
-  opacity: .54;
+    linear-gradient(90deg, #f7f2e4 1%, #f7f2e4a6 48%, #f7f2e415 90%),
+    linear-gradient(0deg, #eceee2e3 4%, transparent 78%),
+    url("/images/rona-runway.webp") 75% 28% / cover;
+  opacity: .66;
   content: "";
 }
 
 .stage[data-phase="reveal"] .screen::before,
 .stage[data-phase="results"] .screen::before {
-  opacity: .28;
+  opacity: .34;
 }
 
 .stage[data-phase="reveal"] .screen, .screen[data-wide="true"] {
@@ -143,27 +143,28 @@
   justify-content: center;
   gap: .55rem;
   max-width: min(56ch, 100%);
-  color: var(--stage-gold);
+  color: var(--stage-accent);
   font-size: clamp(.63rem, 1.25vw, .86rem);
   font-weight: 700;
-  letter-spacing: .17em;
+  letter-spacing: .13em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
 .opener h1, .reveal h1, .results h1 {
-  font-weight: 500;
-  line-height: .94;
-  letter-spacing: -.045em;
+  font-weight: 575;
+  line-height: 1.02;
+  letter-spacing: -.04em;
 }
 
 .opener h1 {
-  font-size: clamp(2.7rem, 10vw, 8.4rem);
+  font-size: clamp(2.4rem, 8.2vw, 6.5rem);
   animation: stage-enter .85s cubic-bezier(.2, .8, .3, 1) both;
 }
 
 .opener em, .reveal em, .results em {
-  color: var(--stage-gold);
+  color: var(--stage-accent);
+  font-weight: 500;
 }
 
 .opener p {
@@ -174,8 +175,8 @@
 
 .label {
   color: var(--stage-muted);
-  font-size: clamp(.8rem, 1.55vw, 1.1rem);
-  letter-spacing: .075em;
+  font-size: clamp(.85rem, 1.45vw, 1.05rem);
+  font-weight: 500;
 }
 
 .clock {
@@ -184,18 +185,19 @@
   aspect-ratio: 1;
   place-items: center;
   margin: .95rem auto 0;
-  border: 1px solid #edc89180;
+  border: 1px solid #90a086;
   outline: 1px solid var(--stage-line);
   outline-offset: .44rem;
   border-radius: 50%;
-  background: radial-gradient(circle, #9c504347, #30182324 65%);
-  color: var(--stage-paper);
+  background: radial-gradient(circle, #fffdf7, #e2e8d7 78%);
+  color: var(--stage-ink);
 }
 
 .clock span {
-  padding-bottom: .08em;
   font-variant-numeric: lining-nums tabular-nums;
-  font-size: clamp(6.1rem, 21vmin, 13rem);
+  font-size: clamp(5.5rem, 17.5vmin, 11rem);
+  font-weight: 600;
+  letter-spacing: -.045em;
   line-height: 1;
   animation: stage-beat .85s cubic-bezier(.2, .8, .3, 1) both;
 }
@@ -205,7 +207,7 @@
 }
 
 .reveal h1, .results h1 {
-  font-size: clamp(2.65rem, 6.2vw, 6.15rem);
+  font-size: clamp(2.45rem, 5.45vw, 5.25rem);
 }
 
 .reveal, .results {
@@ -214,7 +216,7 @@
 
 .provisional {
   margin-top: .65rem;
-  color: var(--stage-gold);
+  color: var(--stage-accent);
   font-size: clamp(.7rem, 1.2vw, .9rem);
   font-weight: 650;
 }
@@ -236,19 +238,19 @@
   overflow: hidden;
   border: 1px solid var(--stage-line);
   border-radius: .85rem;
-  background: #2d1a23;
+  background: var(--bg-surface);
   text-align: left;
 }
 
 .podiumCard[data-first="true"] {
-  border-color: #edc891be;
-  background: #44252a;
+  border-color: #b19a64;
+  background: #fbf5e3;
 }
 
 .portrait {
   width: 100%;
   aspect-ratio: 2;
-  background-color: #35212b;
+  background-color: var(--runway-sage);
 }
 
 .podiumInfo {
@@ -264,17 +266,17 @@
   align-items: center;
   gap: .35rem;
   margin-bottom: .35rem;
-  color: var(--stage-gold);
+  color: var(--stage-accent);
   font-size: clamp(.62rem, 1.2vw, .8rem);
   font-weight: 750;
   text-transform: uppercase;
-  letter-spacing: .115em;
+  letter-spacing: .095em;
 }
 
 .podiumInfo h2 {
-  font-weight: 550;
-  font-size: clamp(1.45rem, 3vw, 2.65rem);
-  line-height: 1;
+  font-weight: 600;
+  font-size: clamp(1.35rem, 2.45vw, 2.35rem);
+  line-height: 1.12;
   letter-spacing: -.025em;
 }
 
@@ -297,7 +299,7 @@
 }
 
 .score strong {
-  color: var(--stage-gold);
+  color: var(--stage-accent);
   font-size: clamp(1.1rem, 1.9vw, 1.65rem);
   font-variant-numeric: tabular-nums;
 }
@@ -317,7 +319,7 @@
   padding-inline: clamp(.65rem, 2vw, 1.4rem);
   border: 1px solid var(--stage-line);
   border-radius: .8rem;
-  background: #261720;
+  background: var(--bg-surface);
 }
 
 .rankingList li {
@@ -336,7 +338,7 @@
 }
 
 .rankingList li strong {
-  color: var(--stage-gold);
+  color: var(--stage-accent);
 }
 
 .rankingList small {
@@ -398,23 +400,23 @@
 }
 
 .options input:checked + span {
-  border-color: var(--stage-gold);
-  background: #f1c79520;
-  color: var(--stage-paper);
+  border-color: var(--stage-accent);
+  background: var(--runway-sage);
+  color: var(--stage-ink);
 }
 
 .options input:focus-visible + span {
-  outline: 2px solid var(--stage-gold);
+  outline: 2px solid var(--stage-accent);
   outline-offset: 2px;
 }
 
 .feedback {
   margin: 0 0 .65rem;
   padding: .6rem .75rem;
-  border: 1px solid #f1b2a878;
+  border: 1px solid #bc5a4f66;
   border-radius: .6rem;
-  background: #6b2939;
-  color: var(--stage-paper);
+  background: var(--status-danger-soft);
+  color: var(--status-danger);
   font-size: .82rem;
 }
 
@@ -439,7 +441,7 @@
   }
 
   .reveal h1, .results h1 {
-    font-size: clamp(2.65rem, 8vh, 4.5rem);
+    font-size: clamp(2.45rem, 7.4vh, 4.25rem);
   }
 
   .portrait {
@@ -451,7 +453,7 @@
   }
 
   .podiumInfo h2 {
-    font-size: clamp(1.45rem, 4vh, 2.25rem);
+    font-size: clamp(1.35rem, 3.85vh, 2.15rem);
   }
 }
 

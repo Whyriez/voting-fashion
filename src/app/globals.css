@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f8f4ee;
-  --bg-surface: #fffcf8;
-  --bg-subtle: #f0e9e0;
-  --text-primary: #281d1c;
-  --text-secondary: #655651;
-  --border-hairline: #e6dad0;
-  --accent-gold: #85612e;
-  --accent-gold-soft: #f6ead5;
-  --action-primary: #641f34;
-  --action-primary-hover: #4c1526;
-  --runway-dark: #201417;
-  --runway-gold: #e6c493;
-  --runway-ivory: #fff5e7;
+  --bg-canvas: #f6f5ed;
+  --bg-surface: #fffdf6;
+  --bg-subtle: #eceee2;
+  --text-primary: #253126;
+  --text-secondary: #525e51;
+  --border-hairline: #dcded0;
+  --accent-gold: #785b2a;
+  --accent-gold-soft: #f3ead4;
+  --action-primary: #36543e;
+  --action-primary-hover: #284232;
+  --runway-gold: #ecd9ae;
+  --runway-linen: #f7f2e4;
+  --runway-sage: #e6eadb;
   --status-success: #1f6e4a;
   --status-success-soft: #eaf5ef;
   --status-danger: #b42318;
@@ -30,13 +30,14 @@
   --color-gold: var(--accent-gold);
   --color-gold-soft: var(--accent-gold-soft);
   --color-action: var(--action-primary);
+  --color-sage: var(--runway-sage);
   --color-success: var(--status-success);
   --color-success-soft: var(--status-success-soft);
   --color-danger: var(--status-danger);
   --color-danger-soft: var(--status-danger-soft);
 
-  --font-serif: var(--font-bodoni), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 html,
@@ -50,6 +51,21 @@ body {
 
 .font-editorial {
   font-family: var(--font-serif);
+}
+
+.page-title {
+  font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+  font-weight: 650;
+  letter-spacing: -.038em;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.section-title {
+  font-size: clamp(1.35rem, 2.35vw, 1.85rem);
+  font-weight: 650;
+  letter-spacing: -.03em;
+  line-height: 1.2;
 }
 
 .tabular-nums {
@@ -73,9 +89,9 @@ body {
 }
 
 .editorial-label {
-  font-size: .6875rem;
-  font-weight: 700;
-  letter-spacing: .18em;
+  font-size: .7125rem;
+  font-weight: 650;
+  letter-spacing: .105em;
   text-transform: uppercase;
 }
 
@@ -87,17 +103,16 @@ body {
   align-items: flex-end;
   overflow: hidden;
   border-radius: clamp(1rem, 2.2vw, 1.75rem);
-  background: var(--runway-dark);
-  color: var(--runway-ivory);
+  background: var(--runway-linen);
+  color: var(--text-primary);
 }
 
 .runway-hero::before, .auth-art::before {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(90deg, #1c1115 0%, #1c1115a8 33%, #1c111518 73%),
-    linear-gradient(0deg, #201217b0, transparent 66%),
-    url("/images/runway-editorial.webp") 62% 13% / cover;
+  background: linear-gradient(90deg, #f7f2e4 0%, #f7f2e4e8 25%, #f7f2e476 56%, transparent 78%),
+    url("/images/rona-runway.webp") 63% 22% / cover;
   content: "";
 }
 
@@ -105,16 +120,16 @@ body {
   position: absolute;
   z-index: -1;
   inset: clamp(.58rem, 1.3vw, .9rem);
-  border: 1px solid #e6c49352;
+  border: 1px solid #6f67423d;
   border-radius: clamp(.7rem, 1.7vw, 1.25rem);
   content: "";
 }
 
 .runway-hero h1 {
   max-width: 12ch;
-  font-size: clamp(3.05rem, 7.1vw, 7.15rem);
-  line-height: .91;
-  letter-spacing: -.052em;
+  font-size: clamp(2.75rem, 6.4vw, 6.15rem);
+  line-height: .98;
+  letter-spacing: -.042em;
   text-wrap: balance;
 }
 
@@ -126,13 +141,13 @@ body {
   align-items: flex-end;
   border-radius: 1.25rem;
   overflow: hidden;
-  background: var(--runway-dark);
-  color: var(--runway-ivory);
+  background: var(--runway-linen);
+  color: var(--text-primary);
 }
 
 .auth-art::before {
-  background: linear-gradient(0deg, #201217e8, #2012172e 75%),
-    url("/images/runway-editorial.webp") 73% 40% / cover;
+  background: linear-gradient(0deg, #f7f2e4 0%, #f7f2e4e6 16%, #f7f2e429 57%, transparent 77%),
+    url("/images/rona-runway.webp") 76% 37% / cover;
 }
 
 .participant-initials {
@@ -141,6 +156,7 @@ body {
 
 .participant-initials > span {
   font-size: clamp(.75rem, 32cqw, 3.75rem);
+  font-weight: 500;
   line-height: 1;
 }
 
@@ -152,8 +168,8 @@ body {
 
 @media (max-width: 639px) {
   .runway-hero::before {
-    background: linear-gradient(0deg, #1c1115 3%, #1c1115e6 23%, #1c111547 77%),
-      url("/images/runway-editorial.webp") 69% 28% / cover;
+    background: linear-gradient(0deg, #f7f2e4 7%, #f7f2e4f5 24%, #f7f2e4c2 43%, #f7f2e426 76%),
+      url("/images/rona-runway.webp") 78% 20% / cover;
   }
 }
 

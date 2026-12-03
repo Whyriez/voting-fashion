@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
-import { Bodoni_Moda, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Source_Serif_4 } from "next/font/google";
 import { ToastProvider } from "@/components/ui/Toast";
+import { DEFAULT_EVENT_NAME } from "@/lib/event-brand.mjs";
 import "./globals.css";
 
-const bodoni = Bodoni_Moda({
+const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
+  axes: ["opsz"],
   style: ["normal", "italic"],
-  variable: "--font-bodoni",
+  variable: "--font-source-serif",
   display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-jakarta",
+  variable: "--font-inter",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Fashion Show Voting",
+  title: `${DEFAULT_EVENT_NAME} | Voting Fashion Show`,
   description: "Aplikasi penilaian penonton untuk acara Fashion Show",
 };
 
@@ -27,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${bodoni.variable} ${plusJakarta.variable}`}>
+    <html lang="id" className={`${sourceSerif.variable} ${inter.variable}`}>
       <body className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased">
         <ToastProvider>{children}</ToastProvider>
       </body>

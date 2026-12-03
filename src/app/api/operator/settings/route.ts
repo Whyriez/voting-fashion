@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireOperator, unauthorizedResponse } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { DEFAULT_EVENT_NAME, resolveEventName } from "@/lib/event-brand.mjs";
 import { eventSettingsUpdateSchema } from "@/lib/validators";
 
 async function ensureSettings() {
@@ -9,7 +10,7 @@ async function ensureSettings() {
     update: {},
     create: {
       id: 1,
-      eventName: "Runway Night 2026",
+      eventName: DEFAULT_EVENT_NAME,
       eventSubtitle: "Berikan penilaian Anda untuk setiap peserta",
       votingOpen: false,
       allowEditVote: true,
@@ -31,7 +32,7 @@ export async function GET() {
   ]);
 
   return NextResponse.json({
-    settings,
+    settings: { ...settings, eventName: resolveEventName(settings.eventName) },
     counts: {
       activeParticipants,
       activeCriteria,
@@ -114,5 +115,5 @@ export async function PATCH(request: NextRequest) {
     },
   });
 
-  return NextResponse.json({ settings: updated });
+  return NextResponse.json({ settings: { ...updated, eventName: resolveEventName(updated.eventName) } });
 }

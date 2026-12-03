@@ -48,7 +48,7 @@ export function Modal({
           <div>
             <h2
               id="modal-title"
-              className="font-editorial text-xl font-semibold text-[var(--text-primary)]"
+              className="section-title text-ink"
             >
               {title}
             </h2>

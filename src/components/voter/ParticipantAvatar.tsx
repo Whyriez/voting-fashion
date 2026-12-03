@@ -31,7 +31,7 @@ export function ParticipantAvatar({
       className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-subtle)] ${sizeClass} ${roundedClass}`}
     >
       {editorial && (!src || loadedSrc !== src) && (
-        <div aria-hidden="true" className="participant-initials absolute inset-0 grid place-items-center bg-[linear-gradient(145deg,#6b3241,#23161b_80%)] text-[#e9c9a5]">
+        <div aria-hidden="true" className="participant-initials absolute inset-0 grid place-items-center bg-[linear-gradient(145deg,#edf0e1,#d4dec8)] text-action">
           <span className="font-editorial uppercase tracking-tight">{initials}</span>
         </div>
       )}

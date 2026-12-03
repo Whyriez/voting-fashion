@@ -361,7 +361,7 @@ export function VoteFormClient({ participantId }: VoteFormClientProps) {
     return (
       <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center px-4 text-center">
         <div className="w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8">
-          <h1 className="font-editorial text-2xl font-semibold text-[var(--text-primary)]">
+          <h1 className="section-title">
             Peserta Tidak Ditemukan
           </h1>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
@@ -406,7 +406,7 @@ export function VoteFormClient({ participantId }: VoteFormClientProps) {
           <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-gold)]">
             Terima Kasih
           </p>
-          <h1 className="font-editorial mt-1 text-2xl font-semibold text-[var(--text-primary)]">
+          <h1 className="section-title mt-1">
             {savedPoints > 0 ? "Alokasi Poin Tersimpan" : "Poin Dikembalikan"}
           </h1>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
@@ -499,7 +499,7 @@ export function VoteFormClient({ participantId }: VoteFormClientProps) {
               editorial
             />
             <div className="min-w-0 p-4 md:p-6">
-              <h1 className="font-editorial mt-1 text-[1.8rem] font-semibold leading-[1.04] tracking-tight md:text-[2.35rem]">
+              <h1 className="section-title">
                 {data.participant.name}
               </h1>
               {data.participant.outfitTitle && (
@@ -522,7 +522,7 @@ export function VoteFormClient({ participantId }: VoteFormClientProps) {
 
           <section className="min-w-0 space-y-3.5" aria-labelledby="penilaian-title">
             <div className="border-b border-hairline pb-3">
-              <h2 id="penilaian-title" className="font-editorial text-3xl font-semibold leading-tight tracking-tight">Alokasi poin</h2>
+              <h2 id="penilaian-title" className="section-title">Alokasi poin</h2>
               {!isLocked && <p className="mt-1 text-sm text-muted">Bagikan poin Anda ke aspek yang ingin dinilai.</p>}
             </div>
             {data.criteria.length === 0 ? (
@@ -589,7 +589,7 @@ export function VoteFormClient({ participantId }: VoteFormClientProps) {
 
       {/* Sticky Bottom Action Bar */}
       {data.criteria.length > 0 && !isLocked && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-surface/95 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_32px_#2b11130c] backdrop-blur-sm">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-surface/95 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_32px_#2531260c] backdrop-blur-sm">
           <div className="editorial-shell flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <dl className="tabular-nums flex justify-between gap-2 text-xs text-muted sm:gap-5">
               <div>

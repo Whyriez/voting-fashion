@@ -201,7 +201,7 @@ export function LeaderboardStage({ eventName }: { eventName: string }) {
             <div className={styles.countdown}>
               <h1 className={styles.label} ref={headingRef} tabIndex={-1}>Pengumuman dimulai dalam</h1>
               <div className={styles.clock} role="timer" aria-label={`${remaining} detik`}>
-                <span key={remaining} className="font-editorial">{remaining}</span>
+                <span key={remaining}>{remaining}</span>
               </div>
             </div>
           )}

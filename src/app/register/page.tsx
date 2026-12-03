@@ -110,7 +110,7 @@ export default function VoterRegisterPage() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--status-danger-soft)] text-[var(--status-danger)]">
             <Lock className="h-5 w-5" />
           </div>
-          <h2 className="font-editorial mt-4 text-xl font-semibold text-[var(--text-primary)]">
+          <h2 className="section-title mt-4">
             Pendaftaran Tidak Tersedia
           </h2>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">

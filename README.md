@@ -1,6 +1,6 @@
-# Fashion Show Public Voting Web App
+# Rona Runway
 
-Aplikasi web voting untuk acara **Fashion Show** berbasis **Next.js (App Router) + TypeScript + Tailwind CSS + Prisma ORM (SQLite / PostgreSQL)**.
+Aplikasi voting fashion show berbasis **Next.js (App Router), TypeScript, Tailwind CSS, dan Prisma ORM (SQLite / PostgreSQL)**.
 
 Penonton umum memiliki **Dompet Poin (Point Budget)** terbatas untuk mengalokasikan poin per aspek secara cepat lewat smartphone **tanpa perlu login**, sedangkan **Operator** memegang kendali penuh atas data peserta, aspek penilaian beserta bobotnya, saldo poin, buka/tutup sesi voting, serta akses eksklusif ke **Dashboard Peringkat Real-Time (Weighted SUM) & Export CSV**.
 
