@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { Crown, Expand, Medal, Minimize, Volume2, VolumeX } from "lucide-react";
+import { ChevronDown, Crown, Expand, Medal, Minimize, Volume2, VolumeX } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import type { FavoriteRanking } from "@/lib/leaderboard-data";
 import {
+  broadcastStageState,
+  isAdditionalStageRank,
+  MAX_STAGE_RANK,
   resolveEffectiveStage,
   STAGE_CHANNEL_NAME,
-  type StagePhase,
   type StageStateResponse,
 } from "@/lib/stage-types";
 import styles from "./LeaderboardStage.module.css";
@@ -66,7 +69,6 @@ export function LeaderboardStage({
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const rankingSectionRef = useRef<HTMLElement>(null);
   const offsetRef = useRef<number>(initialState.serverNow - Date.now());
   const latestVersionRef = useRef<number>(initialState.version);
   const latestUpdatedAtRef = useRef<string>(initialState.updatedAt);
@@ -74,6 +76,8 @@ export function LeaderboardStage({
   const [stageState, setStageState] = useState<StageStateResponse>(initialState);
   const [nowMs, setNowMs] = useState<number>(() => Date.now() + offsetRef.current);
   const [fullscreen, setFullscreen] = useState(false);
+  const [rankToggleBusy, setRankToggleBusy] = useState(false);
+  const [rankToggleError, setRankToggleError] = useState("");
 
   const applyIncomingState = useCallback((incoming: StageStateResponse) => {
     offsetRef.current = incoming.serverNow - Date.now();
@@ -198,39 +202,40 @@ export function LeaderboardStage({
     }
   }, [resolved.effectivePhase, resolved.activeRank]);
 
-  const prevPhaseRef = useRef<StagePhase>(resolved.effectivePhase);
-  const prevShowAllRanksRef = useRef<boolean>(stageState.showAllRanks);
-
-  // Keep Top 3 Podium centered on arrival; only scroll to #4+ when explicitly toggled on while in results
   useEffect(() => {
-    const prevPhase = prevPhaseRef.current;
-    const prevShowAll = prevShowAllRanksRef.current;
-    prevPhaseRef.current = resolved.effectivePhase;
-    prevShowAllRanksRef.current = stageState.showAllRanks;
-
-    if (resolved.effectivePhase === "waiting") {
-      stageRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
+    if (resolved.effectivePhase === "waiting" || resolved.effectivePhase === "results") {
+      stageRef.current?.scrollTo({ top: 0 });
+      window.scrollTo({ top: 0 });
     }
+    setRankToggleError("");
+  }, [resolved.effectivePhase]);
 
-    if (resolved.effectivePhase === "results" && prevPhase !== "results") {
-      stageRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
+  async function toggleAdditionalRanks() {
+    if (rankToggleBusy) return;
+    setRankToggleBusy(true);
+    setRankToggleError("");
+    try {
+      const response = await fetch("/api/operator/stage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "toggle_all_ranks", showAllRanks: !stageState.showAllRanks }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) throw new Error();
 
-    if (resolved.effectivePhase === "results" && !prevShowAll && stageState.showAllRanks) {
-      rankingSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else if (resolved.effectivePhase === "results" && prevShowAll && !stageState.showAllRanks) {
-      stageRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const nextState = (await response.json()) as StageStateResponse;
+      applyIncomingState(nextState);
+      broadcastStageState(nextState);
+    } catch {
+      setRankToggleError("Daftar peringkat belum bisa diperbarui. Coba lagi.");
+    } finally {
+      setRankToggleBusy(false);
     }
-  }, [resolved.effectivePhase, stageState.showAllRanks]);
+  }
 
   const FullscreenIcon = fullscreen ? Minimize : Expand;
   const show = stageState.show;
-  const otherRankings = show ? show.rankings.filter((participant) => participant.rank > 3) : [];
+  const otherRankings = show?.rankings.filter(({ rank }) => isAdditionalStageRank(rank)) ?? [];
   const revealMembers = show?.podium.filter((participant) => participant.rank === resolved.activeRank) ?? [];
 
   return (
@@ -344,7 +349,7 @@ export function LeaderboardStage({
             )}
 
           {resolved.effectivePhase === "results" && show && (
-            <div className={styles.results}>
+            <div className={styles.results} data-expanded={stageState.showAllRanks && otherRankings.length > 0}>
               <h1 className="font-editorial" ref={headingRef} tabIndex={-1}>
                 Podium <em>Juara</em>
               </h1>
@@ -356,42 +361,62 @@ export function LeaderboardStage({
 
               <WinnerPodium key={show.capturedAt} standings={show.podium} />
 
-              {stageState.showAllRanks && otherRankings.length > 0 && (
-                <section
-                  ref={rankingSectionRef}
-                  className={styles.runnerSection}
-                  id="stage-rankings"
-                  aria-label="Peringkat lainnya"
-                >
-                  <p className={styles.runnerHeading}>Peringkat Lainnya</p>
-                  <ul className={styles.runnerList}>
-                    {otherRankings.map((participant) => (
-                      <li key={participant.participantId} className={styles.runnerRow}>
-                        <span className={`${styles.runnerRank} tabular-nums`}>
-                          #{participant.rank}
-                        </span>
-                        <div className={styles.runnerInfo}>
-                          <div className={styles.runnerNameRow}>
-                            <strong>{participant.name}</strong>
-                            {participant.isTied && (
-                              <span className={styles.runnerTieBadge}>Seri</span>
-                            )}
-                          </div>
-                          <p className={styles.runnerMeta}>
-                            No. {String(participant.orderNo).padStart(2, "0")}
-                            {participant.category && ` · ${participant.category}`}
-                          </p>
-                        </div>
-                        <div className={styles.runnerScorePill}>
-                          <strong className="tabular-nums">
-                            {scoreFormat.format(participant.weightedTotalScore)}
-                          </strong>
-                          <span>Skor berbobot</span>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
+              {otherRankings.length > 0 && (
+                <>
+                  <Button
+                    variant="secondary"
+                    className={styles.rankToggle}
+                    aria-expanded={stageState.showAllRanks}
+                    aria-controls="stage-rankings"
+                    aria-busy={rankToggleBusy}
+                    disabled={rankToggleBusy}
+                    onClick={() => void toggleAdditionalRanks()}
+                    onDoubleClick={(event) => event.stopPropagation()}
+                  >
+                    Lihat {stageState.showAllRanks ? "podium saja" : `peringkat 4–${MAX_STAGE_RANK}`}
+                    <ChevronDown className="size-4" aria-hidden="true" />
+                  </Button>
+                  {rankToggleError && <p className={styles.rankToggleError} role="alert">{rankToggleError}</p>}
+                  <div
+                    className={styles.runnerDisclosure}
+                    data-expanded={stageState.showAllRanks}
+                    inert={!stageState.showAllRanks}
+                    aria-hidden={!stageState.showAllRanks}
+                  >
+                    <div className={styles.runnerClip}>
+                      <section className={styles.runnerSection} id="stage-rankings" aria-labelledby="stage-rankings-title">
+                        <h2 className={styles.runnerHeading} id="stage-rankings-title">Peringkat 4–{MAX_STAGE_RANK}</h2>
+                        <ul className={styles.runnerList}>
+                          {otherRankings.map((participant) => (
+                            <li key={participant.participantId} className={styles.runnerRow}>
+                              <span className={`${styles.runnerRank} tabular-nums`}>
+                                #{participant.rank}
+                              </span>
+                              <div className={styles.runnerInfo}>
+                                <div className={styles.runnerNameRow}>
+                                  <strong>{participant.name}</strong>
+                                  {participant.isTied && (
+                                    <span className={styles.runnerTieBadge}>Seri</span>
+                                  )}
+                                </div>
+                                <p className={styles.runnerMeta}>
+                                  No. {String(participant.orderNo).padStart(2, "0")}
+                                  {participant.category && ` · ${participant.category}`}
+                                </p>
+                              </div>
+                              <div className={styles.runnerScorePill}>
+                                <strong className="tabular-nums">
+                                  {scoreFormat.format(participant.weightedTotalScore)}
+                                </strong>
+                                <span>Skor</span>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    </div>
+                  </div>
+                </>
               )}
             </div>
           )}

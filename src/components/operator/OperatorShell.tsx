@@ -17,6 +17,7 @@ import {
   ExternalLink,
   Lock,
   ChevronRight,
+  ClipboardList,
 } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { RunwayMark } from "@/components/ui/RunwayMark";
@@ -40,6 +41,7 @@ const navItems: Array<{
 }> = [
   { href: "/operator/leaderboard", label: "Peringkat", icon: Trophy, exact: true },
   { href: "/operator/leaderboard/control", label: "Kontrol Panggung", icon: MonitorPlay },
+  { href: "/operator/ratings", label: "Detail Penilaian", icon: ClipboardList },
   { href: "/operator/participants", label: "Peserta", icon: Users },
   { href: "/operator/satker", label: "Satuan Kerja", icon: Building2 },
   { href: "/operator/users", label: "Pengguna / Akun", icon: UserCheck },

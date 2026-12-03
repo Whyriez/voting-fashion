@@ -23,8 +23,10 @@ import { Card } from "@/components/ui/Card";
 import {
   COUNTDOWN_PRESETS,
   REVEAL_DURATION_PRESETS,
+  broadcastStageState,
+  isAdditionalStageRank,
+  MAX_STAGE_RANK,
   resolveEffectiveStage,
-  STAGE_CHANNEL_NAME,
   type StageStateResponse,
 } from "@/lib/stage-types";
 
@@ -64,17 +66,6 @@ export function LeaderboardControlClient({
 
   useEffect(() => {
     setOrigin(window.location.origin);
-  }, []);
-
-  const broadcastState = useCallback((nextState: StageStateResponse) => {
-    if (typeof BroadcastChannel === "undefined") return;
-    try {
-      const channel = new BroadcastChannel(STAGE_CHANNEL_NAME);
-      channel.postMessage(nextState);
-      channel.close();
-    } catch {
-      // Ignore BroadcastChannel unavailability
-    }
   }, []);
 
   const applyServerState = useCallback((incoming: StageStateResponse) => {
@@ -121,6 +112,7 @@ export function LeaderboardControlClient({
   }, [applyServerState]);
 
   const resolved = resolveEffectiveStage(stageState, nowMs);
+  const hasAdditionalRanks = stageState.show?.rankings.some(({ rank }) => isAdditionalStageRank(rank)) ?? false;
   const isTimedPhase =
     resolved.effectivePhase === "countdown" || resolved.effectivePhase === "reveal";
 
@@ -157,7 +149,7 @@ export function LeaderboardControlClient({
       }
 
       applyServerState(payload);
-      broadcastState(payload);
+      broadcastStageState(payload);
       if (successMessage) {
         setFeedback({ type: "success", text: successMessage });
       }
@@ -490,7 +482,7 @@ export function LeaderboardControlClient({
 
             {resolved.effectivePhase === "results" && (
               <div className="flex flex-wrap items-center gap-3">
-                <Button
+                {hasAdditionalRanks && <Button
                   variant={stageState.showAllRanks ? "secondary" : "primary"}
                   size="md"
                   loading={busyAction === "toggle_all_ranks"}
@@ -503,16 +495,16 @@ export function LeaderboardControlClient({
                         showAllRanks: !stageState.showAllRanks,
                       },
                       stageState.showAllRanks
-                        ? "Daftar peringkat (#4+) disembunyikan dari layar."
-                        : "Daftar peringkat (#4+) kini ditampilkan di layar."
+                        ? "Peringkat 4–10 disembunyikan dari layar."
+                        : "Peringkat 4–10 ditampilkan di layar."
                     )
                   }
                 >
                   <ListOrdered className="h-4 w-4" />
                   {stageState.showAllRanks
-                    ? "Sembunyikan Daftar #4+"
-                    : "Tampilkan Daftar #4+"}
-                </Button>
+                    ? `Sembunyikan Peringkat 4–${MAX_STAGE_RANK}`
+                    : `Tampilkan Peringkat 4–${MAX_STAGE_RANK}`}
+                </Button>}
 
                 <Button
                   variant="secondary"
@@ -586,9 +578,9 @@ export function LeaderboardControlClient({
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[var(--text-secondary)]">Daftar Peringkat (#4+)</dt>
+                  <dt className="text-[var(--text-secondary)]">Peringkat 4–{MAX_STAGE_RANK}</dt>
                   <dd className="font-semibold text-[var(--text-primary)]">
-                    {stageState.showAllRanks ? "Ditampilkan" : "Disembunyikan"}
+                    {hasAdditionalRanks ? (stageState.showAllRanks ? "Ditampilkan" : "Disembunyikan") : "Belum tersedia"}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">

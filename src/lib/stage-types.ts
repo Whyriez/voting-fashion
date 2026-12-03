@@ -3,6 +3,7 @@ import type { FavoriteRanking } from "@/lib/leaderboard-data";
 export const STAGE_CHANNEL_NAME = "fashion-show-stage";
 export const DEFAULT_COUNTDOWN_SECONDS = 10;
 export const DEFAULT_REVEAL_DURATION_MS = 2600;
+export const MAX_STAGE_RANK = 10;
 
 export const COUNTDOWN_PRESETS = [
   { seconds: 5, label: "5 detik" },
@@ -17,6 +18,10 @@ export const REVEAL_DURATION_PRESETS = [
   { ms: 4000, label: "4 detik" },
   { ms: 5000, label: "5 detik" },
 ] as const;
+
+export function isAdditionalStageRank(rank: number): boolean {
+  return rank > 3 && rank <= MAX_STAGE_RANK;
+}
 
 export type StagePhase = "waiting" | "countdown" | "reveal" | "results";
 
@@ -43,6 +48,17 @@ export interface StageState {
 export type StageStateResponse = StageState & {
   serverNow: number;
 };
+
+export function broadcastStageState(state: StageStateResponse): void {
+  if (typeof BroadcastChannel === "undefined") return;
+  try {
+    const channel = new BroadcastChannel(STAGE_CHANNEL_NAME);
+    channel.postMessage(state);
+    channel.close();
+  } catch {
+    // Polling keeps stage displays synchronized when broadcasts are unavailable.
+  }
+}
 
 export interface ResolvedStage {
   effectivePhase: StagePhase;

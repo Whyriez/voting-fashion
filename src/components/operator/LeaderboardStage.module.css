@@ -11,6 +11,7 @@
   background: var(--bg-canvas);
   color: var(--stage-ink);
   user-select: none;
+  overflow-anchor: none;
 }
 
 .stage:fullscreen {
@@ -655,13 +656,53 @@
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* Runners-Up List (#4 and below) */
+.rankToggle {
+  min-height: 2.75rem;
+  margin-top: .3rem;
+  padding-inline: 1.1rem;
+  border-color: var(--stage-line);
+  color: var(--stage-accent);
+}
+
+.rankToggle svg {
+  transition: transform .3s ease;
+}
+
+.rankToggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.rankToggleError {
+  margin-top: .45rem;
+  color: var(--status-danger);
+  font-size: .82rem;
+}
+
+.runnerDisclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition: grid-template-rows .56s cubic-bezier(.22, .68, .2, 1), opacity .3s ease, visibility 0s .56s;
+}
+
+.runnerDisclosure[data-expanded="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+.runnerClip {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .runnerSection {
-  max-width: 52rem;
+  max-width: 58rem;
   width: 100%;
-  margin: 2rem auto 0;
+  margin: clamp(.9rem, 2vh, 1.35rem) auto .4rem;
   text-align: left;
-  animation: stage-enter .5s cubic-bezier(.2, .8, .3, 1) both;
 }
 
 .runnerHeading {
@@ -710,13 +751,15 @@
 .runnerNameRow {
   display: flex;
   align-items: center;
-  gap: .45rem;
+  flex-wrap: wrap;
+  gap: .15rem .45rem;
 }
 
 .runnerNameRow strong {
   font-size: clamp(.9rem, 1.4vw, 1.05rem);
   font-weight: 650;
   color: var(--stage-ink);
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
@@ -735,6 +778,7 @@
   margin-top: .1rem;
   color: var(--stage-muted);
   font-size: .75rem;
+  line-height: 1.28;
   overflow-wrap: anywhere;
 }
 
@@ -760,10 +804,82 @@
   font-weight: 600;
 }
 
+@media (min-width: 760px) {
+  .runnerList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .runnerRow:only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 760px) and (max-height: 850px) {
+  .results h1,
+  .results .podiumIdentity h3,
+  .results .pedestalRank {
+    transition: font-size .5s ease;
+  }
+
+  .results .pedestal {
+    transition: min-height .5s ease;
+  }
+
+  .results .podiumStage {
+    transition: margin-top .5s ease, padding-bottom .5s ease;
+  }
+
+  .results[data-expanded="true"] h1 {
+    font-size: clamp(2rem, 3.4vw, 3rem);
+  }
+
+  .results[data-expanded="true"] .podiumStage {
+    margin-top: .55rem;
+    padding-bottom: .7rem;
+  }
+
+  .results[data-expanded="true"] .podiumSlot {
+    --step-height: clamp(4.4rem, 10vh, 5.35rem);
+    --rank-size: clamp(1.55rem, 2.55vw, 2.1rem);
+  }
+
+  .results[data-expanded="true"] .podiumSlot[data-rank="1"] {
+    --step-height: clamp(5.2rem, 13vh, 6.65rem);
+    --rank-size: clamp(2rem, 3.2vw, 2.65rem);
+  }
+
+  .results[data-expanded="true"] .podiumSlot[data-rank="3"] {
+    --step-height: clamp(3.75rem, 8.15vh, 4.45rem);
+    --rank-size: clamp(1.35rem, 2.05vw, 1.7rem);
+  }
+
+  .results[data-expanded="true"] .podiumSlot:not([data-shared="true"]) .podiumIdentity h3 {
+    font-size: clamp(1.2rem, 2.25vw, 1.8rem);
+  }
+
+  .results[data-expanded="true"] .podiumSlot[data-rank="1"]:not([data-shared="true"]) .podiumIdentity h3 {
+    font-size: clamp(1.45rem, 2.65vw, 2.15rem);
+  }
+
+  .runnerSection {
+    max-width: 62rem;
+    margin-top: .6rem;
+  }
+
+  .runnerList {
+    gap: .42rem;
+  }
+
+  .runnerRow {
+    gap: .65rem;
+    padding: .42rem .75rem;
+  }
+}
+
 @media (max-width: 639px) {
   .screen[data-wide="true"] {
     min-height: calc(100dvh - 1rem);
-    padding: 2.2rem .62rem 1.4rem;
+    padding: 3rem .62rem 1.4rem;
   }
 
   .podiumSlot {
@@ -783,14 +899,17 @@
   }
 
   .runnerRow {
-    grid-template-columns: 2.6rem minmax(0, 1fr);
-    gap: .6rem;
-    padding: .65rem .75rem;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    gap: .45rem;
+    padding: .55rem .45rem;
   }
 
   .runnerScorePill {
-    grid-column: 1 / -1;
-    justify-self: end;
+    gap: .16rem;
+    padding: .3rem .42rem;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
   }
 }
 
@@ -800,9 +919,18 @@
   .reveal,
   .results,
   .podiumPeople,
-  .pedestal,
-  .runnerSection {
+  .pedestal {
     animation: none;
+  }
+
+  .runnerDisclosure,
+  .rankToggle svg,
+  .results h1,
+  .results .podiumIdentity h3,
+  .results .pedestalRank,
+  .results .pedestal,
+  .results .podiumStage {
+    transition: none;
   }
 }
 

@@ -4,6 +4,7 @@ import { getOperatorLeaderboardData } from "@/lib/leaderboard-data";
 import {
   DEFAULT_COUNTDOWN_SECONDS,
   DEFAULT_REVEAL_DURATION_MS,
+  MAX_STAGE_RANK,
   type StageShowSnapshot,
   type StageState,
 } from "@/lib/stage-types";
@@ -22,7 +23,7 @@ function createDefaultStageState(): StageState {
     revealDurationMs: DEFAULT_REVEAL_DURATION_MS,
     countdownEndsAt: null,
     revealStartedAt: null,
-    showAllRanks: true,
+    showAllRanks: false,
     show: null,
     updatedAt: new Date().toISOString(),
   };
@@ -104,7 +105,7 @@ async function buildShowSnapshot(): Promise<
   { ok: true; show: StageShowSnapshot } | { ok: false; error: string }
 > {
   const data = await getOperatorLeaderboardData();
-  const rankings = data.rankings.filter((participant) => participant.hasVotes);
+  const rankings = data.rankings.filter((participant) => participant.hasVotes && participant.rank <= MAX_STAGE_RANK);
   if (rankings.length === 0) {
     return {
       ok: false,
@@ -162,7 +163,7 @@ export async function startStageAnnouncement(input?: {
       revealDurationMs,
       countdownEndsAt: null,
       revealStartedAt: null,
-      showAllRanks: true,
+      showAllRanks: false,
       show: snapshotResult.show,
     });
     return { ok: true, state };
@@ -174,7 +175,7 @@ export async function startStageAnnouncement(input?: {
     revealDurationMs,
     countdownEndsAt: Date.now() + countdownSeconds * 1000,
     revealStartedAt: null,
-    showAllRanks: true,
+    showAllRanks: false,
     show: snapshotResult.show,
   });
   return { ok: true, state };
@@ -224,7 +225,7 @@ export function resetStage(): StageState {
     phase: "waiting",
     countdownEndsAt: null,
     revealStartedAt: null,
-    showAllRanks: true,
+    showAllRanks: false,
     show: null,
   });
 }
