@@ -12,7 +12,6 @@ type HeaderKey =
   | "name"
   | "category"
   | "outfitTitle"
-  | "photoUrl"
   | "isActive";
 
 const HEADER_ALIASES: Record<string, HeaderKey> = {
@@ -37,11 +36,6 @@ const HEADER_ALIASES: Record<string, HeaderKey> = {
   "tema busana": "outfitTitle",
   outfittitle: "outfitTitle",
   outfit_title: "outfitTitle",
-  "url foto": "photoUrl",
-  foto: "photoUrl",
-  photo: "photoUrl",
-  photourl: "photoUrl",
-  photo_url: "photoUrl",
   aktif: "isActive",
   status: "isActive",
   isactive: "isActive",
@@ -157,7 +151,6 @@ export async function POST(request: NextRequest) {
       name: string;
       category: string | null;
       outfitTitle: string | null;
-      photoUrl: string | null;
       isActive: boolean;
     }> = [];
 
@@ -173,8 +166,6 @@ export async function POST(request: NextRequest) {
         colIndex.outfitTitle !== undefined
           ? cells[colIndex.outfitTitle] ?? ""
           : "";
-      const rawPhotoUrl =
-        colIndex.photoUrl !== undefined ? cells[colIndex.photoUrl] ?? "" : "";
       const rawIsActive =
         colIndex.isActive !== undefined ? cells[colIndex.isActive] : undefined;
 
@@ -192,7 +183,6 @@ export async function POST(request: NextRequest) {
         name: rawName,
         category: rawCategory,
         outfitTitle: rawOutfitTitle,
-        photoUrl: rawPhotoUrl,
         isActive: parsedActive,
         isOnStage: false,
       });
@@ -219,7 +209,6 @@ export async function POST(request: NextRequest) {
         name: parsed.data.name,
         category: parsed.data.category,
         outfitTitle: parsed.data.outfitTitle,
-        photoUrl: parsed.data.photoUrl,
         isActive: parsed.data.isActive,
       });
     }
@@ -260,7 +249,6 @@ export async function POST(request: NextRequest) {
               name: item.name,
               category: item.category,
               outfitTitle: item.outfitTitle,
-              photoUrl: colIndex.photoUrl === undefined ? undefined : item.photoUrl,
               isActive: item.isActive,
             },
           });
@@ -272,7 +260,6 @@ export async function POST(request: NextRequest) {
               name: item.name,
               category: item.category,
               outfitTitle: item.outfitTitle,
-              photoUrl: item.photoUrl,
               isActive: item.isActive,
               isOnStage: false,
             },

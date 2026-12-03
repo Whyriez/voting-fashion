@@ -30,8 +30,8 @@ import {
 
 const POLL_INTERVAL_MS = 1500;
 const scoreFormat = new Intl.NumberFormat("id-ID", {
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
 });
 
 interface LeaderboardControlClientProps {
@@ -528,7 +528,7 @@ export function LeaderboardControlClient({
                   }
                 >
                   <RefreshCw className="h-4 w-4" />
-                  Perbarui jumlah suara
+                  Perbarui hasil penilaian
                 </Button>
 
                 <Button
@@ -626,7 +626,7 @@ export function LeaderboardControlClient({
                         )}
                       </div>
                       <span className="shrink-0 font-bold text-[var(--text-primary)] tabular-nums">
-                        {scoreFormat.format(participant.voteCount)}
+                        {scoreFormat.format(participant.weightedTotalScore)}
                       </span>
                     </li>
                   ))}

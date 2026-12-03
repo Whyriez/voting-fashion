@@ -11,6 +11,7 @@ import {
 } from "@/lib/stage-types";
 import styles from "./LeaderboardStage.module.css";
 import { useStageAudio } from "./useStageAudio";
+import { WinnerPodium } from "./WinnerPodium";
 
 const POLL_INTERVAL_MS = 900;
 const particles = Array.from({ length: 33 }, (_, index) => ({
@@ -20,8 +21,8 @@ const particles = Array.from({ length: 33 }, (_, index) => ({
   color: ["#A78135", "#51815A", "#2086A8", "#E29742"][index % 4],
 }));
 const scoreFormat = new Intl.NumberFormat("id-ID", {
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
 });
 
 function RevealCard({ participant }: { participant: FavoriteRanking }) {
@@ -33,9 +34,9 @@ function RevealCard({ participant }: { participant: FavoriteRanking }) {
 
   return (
     <article className={styles.revealCard} data-rank={rankTier}>
-      <div className={styles.revealMedallion} data-rank={rankTier}>
-        <RankIcon className="size-7" aria-hidden="true" />
-      </div>
+      <span className={styles.revealMedallion} data-rank={rankTier} aria-hidden="true">
+        <RankIcon />
+      </span>
 
       <p className={styles.revealEyebrow}>
         Peringkat {participant.rank} · No. {String(participant.orderNo).padStart(2, "0")}
@@ -48,54 +49,9 @@ function RevealCard({ participant }: { participant: FavoriteRanking }) {
 
       <div className={styles.revealScorePill}>
         <strong className="tabular-nums">
-          {scoreFormat.format(participant.voteCount)}
+          {scoreFormat.format(participant.weightedTotalScore)}
         </strong>
-        <span>Suara</span>
-      </div>
-    </article>
-  );
-}
-
-function PodiumShoutoutCard({ participant }: { participant: FavoriteRanking }) {
-  const rankTier = participant.rank <= 3 ? participant.rank : 3;
-  const RankIcon = rankTier === 1 ? Crown : Medal;
-  const metaText = [participant.category, participant.outfitTitle]
-    .filter(Boolean)
-    .join(" • ");
-
-  return (
-    <article className={styles.podiumSlot} data-rank={rankTier}>
-      <div className={styles.podiumMedallion} data-rank={rankTier} aria-hidden="true">
-        <RankIcon className={rankTier === 1 ? "size-7" : "size-5"} />
-      </div>
-
-      <div className={styles.podiumPlaque} data-rank={rankTier}>
-        <p className={styles.podiumEyebrow} data-rank={rankTier}>
-          <span>
-            Juara {participant.rank} · No. {String(participant.orderNo).padStart(2, "0")}
-          </span>
-          {participant.isTied && <em className={styles.podiumTieTag}>Seri</em>}
-        </p>
-
-        <h2 className="font-editorial" title={participant.name}>
-          {participant.name}
-        </h2>
-
-        {metaText && (
-          <p className={styles.podiumMeta} title={metaText}>
-            {metaText}
-          </p>
-        )}
-      </div>
-
-      <div className={styles.pedestal} data-rank={rankTier}>
-        <span className={styles.pedestalRank}>{participant.rank}</span>
-        <div className={styles.pedestalScore}>
-          <strong className="tabular-nums">
-            {scoreFormat.format(participant.voteCount)}
-          </strong>
-          <span>suara</span>
-        </div>
+        <span>Skor berbobot</span>
       </div>
     </article>
   );
@@ -275,6 +231,7 @@ export function LeaderboardStage({
   const FullscreenIcon = fullscreen ? Minimize : Expand;
   const show = stageState.show;
   const otherRankings = show ? show.rankings.filter((participant) => participant.rank > 3) : [];
+  const revealMembers = show?.podium.filter((participant) => participant.rank === resolved.activeRank) ?? [];
 
   return (
     <div
@@ -375,15 +332,13 @@ export function LeaderboardStage({
                     Hasil sementara · Voting masih dibuka
                   </p>
                 )}
-                <div className={styles.revealGrid}>
-                  {show.podium
-                    .filter((participant) => participant.rank === resolved.activeRank)
-                    .map((participant) => (
-                      <RevealCard
-                        key={participant.participantId}
-                        participant={participant}
-                      />
-                    ))}
+                <div className={styles.revealGrid} data-shared={revealMembers.length > 1}>
+                  {revealMembers.map((participant) => (
+                    <RevealCard
+                      key={participant.participantId}
+                      participant={participant}
+                    />
+                  ))}
                 </div>
               </div>
             )}
@@ -399,15 +354,7 @@ export function LeaderboardStage({
                 </p>
               )}
 
-              <div className={styles.podiumStage} aria-label="Podium 3 besar">
-                {show.podium.map((participant) => (
-                  <PodiumShoutoutCard
-                    key={participant.participantId}
-                    participant={participant}
-                  />
-                ))}
-              </div>
-              <div className={styles.podiumPlinth} aria-hidden="true" />
+              <WinnerPodium key={show.capturedAt} standings={show.podium} />
 
               {stageState.showAllRanks && otherRankings.length > 0 && (
                 <section
@@ -437,9 +384,9 @@ export function LeaderboardStage({
                         </div>
                         <div className={styles.runnerScorePill}>
                           <strong className="tabular-nums">
-                            {scoreFormat.format(participant.voteCount)}
+                            {scoreFormat.format(participant.weightedTotalScore)}
                           </strong>
-                          <span>suara</span>
+                          <span>Skor berbobot</span>
                         </div>
                       </li>
                     ))}

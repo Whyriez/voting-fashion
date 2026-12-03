@@ -2,7 +2,7 @@
 
 Aplikasi penilaian penonton untuk kegiatan Peragaan Busana BPS berbasis **Next.js (App Router), TypeScript, Tailwind CSS, dan Prisma ORM (SQLite / PostgreSQL)**.
 
-Setiap akun penonton dapat memilih hingga **tiga peserta favorit**, dengan satu suara per peserta. Operator mengelola peserta, jadwal pendaftaran, sesi voting, peringkat, dan tayangan pengumuman.
+Setiap akun penonton dapat menilai hingga **tiga peserta**. Beri bintang untuk setiap aspek aktif agar penilaian peserta dapat disimpan. Operator mengelola peserta, aspek penilaian, sesi voting, peringkat, dan tayangan pengumuman.
 
 ---
 
@@ -17,12 +17,12 @@ Setiap akun penonton dapat memilih hingga **tiga peserta favorit**, dengan satu 
 - **Zero Data Leakage:** Endpoint dan halaman publik tidak pernah mengirimkan total skor, rata-rata, jumlah suara peserta lain, maupun peringkat.
 
 ### Operator (Eksklusif & Terproteksi JWT Session)
-- **Peringkat:** Urut berdasarkan jumlah suara. Jumlah suara yang sama menghasilkan peringkat seri. Hasil bisa diekspor sebagai CSV.
+- **Peringkat:** Urut berdasarkan skor dari bintang dan bobot setiap aspek. Rekap per aspek bisa diekspor sebagai CSV.
 - **Mode Panggung:** Buka **Kontrol Panggung** dan **Layar Tampilan** dari halaman Peringkat. Klik **Aktifkan suara** di layar tayang untuk memutar musik latar dan bunyi pengumuman, lalu mulai countdown dari kontrol operator.
-- **Manajemen Peserta:** Unduh template Excel, isi satu peserta per baris, lalu unggah kembali. Ekspor Excel mencantumkan URL foto dan status aktif.
+- **Manajemen Peserta:** Unduh template Excel, isi satu peserta per baris, lalu unggah kembali. Template dan ekspor mencakup nomor urut, nama, satuan kerja, nama busana, dan status aktif.
 - **Pengaturan:** Atur jadwal pendaftaran, buka atau tutup voting, serta unduh atau cetak poster QR A4 untuk voting dan pendaftaran.
 
-Tabel `FavoriteVote` menyimpan suara pilihan peserta. Data penilaian poin sebelumnya tersimpan di tabel `Score` sebagai arsip.
+Tabel `FavoriteVote` menyimpan pilihan peserta, dan `FavoriteRating` menyimpan bintang per aspek. Data penilaian poin sebelumnya tersimpan di tabel `Score` sebagai arsip.
 
 ---
 
@@ -94,7 +94,6 @@ Aplikasi ini siap berjalan langsung di VPS Linux dengan **SQLite** (volume persi
    ```bash
    pm2 start npm --name "fashion-voting" -- start
    ```
-4. Pastikan folder `public/uploads` memiliki izin tulis oleh proses Node.js jika operator mengunggah foto langsung dari dashboard (atau gunakan URL gambar eksternal).
 
 ---
 
@@ -119,7 +118,6 @@ Karena filesystem Vercel bersifat *read-only* di runtime dan SQLite lokal tidak 
    npx prisma db push
    npx prisma db seed
    ```
-5. **Upload Foto Peserta di Vercel:** Gunakan fitur **input URL gambar** (`https://...`) pada modal tambah/edit peserta (upload file lokal ke `public/uploads` otomatis ditolak dengan pesan informatif saat filesystem read-only).
 
 ---
 

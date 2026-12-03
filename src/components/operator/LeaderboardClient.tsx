@@ -5,13 +5,12 @@ import Link from "next/link";
 import {
   RefreshCw,
   Download,
-  Crown,
-  Medal,
   Users,
   Vote,
   Heart,
   Radio,
   AlertTriangle,
+  ChevronDown,
   ArrowUpRight,
   MonitorPlay,
 } from "lucide-react";
@@ -20,6 +19,12 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/Toast";
 import type { LeaderboardPayload } from "@/lib/leaderboard-data";
+import { WinnerPodium } from "./WinnerPodium";
+
+const scoreFormat = new Intl.NumberFormat("id-ID", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 export function LeaderboardClient() {
   const { showToast } = useToast();
@@ -150,7 +155,7 @@ export function LeaderboardClient() {
         </div>
       </div>
 
-      <section className="relative isolate flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border border-hairline bg-sage p-5 text-ink before:absolute before:inset-0 before:-z-10 before:bg-[linear-gradient(90deg,#e6eadb_25%,#e6eadbf0_65%,#e6eadb60),url('/images/rona-runway.webp')] before:bg-cover before:bg-[center_36%] sm:p-6">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-hairline bg-[radial-gradient(ellipse_at_top_right,#f3eed7,#e6eadb_70%)] p-5 text-ink sm:p-6">
         <div className="flex min-w-0 items-start gap-3 sm:gap-4">
           <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-action/20 bg-surface/75 text-action sm:size-12">
             <MonitorPlay className="size-5" />
@@ -205,7 +210,7 @@ export function LeaderboardClient() {
 
         <Card className="p-4">
           <div className="flex items-center justify-between text-[var(--text-secondary)]">
-            <span className="text-xs font-medium">Total Suara Masuk</span>
+            <span className="text-xs font-medium">Total Penilaian Masuk</span>
             <Heart className="h-4 w-4" />
           </div>
           <p className="tabular-nums mt-2 text-2xl font-bold text-[var(--text-primary)]">
@@ -226,130 +231,17 @@ export function LeaderboardClient() {
         </Card>
       </div>
 
-      {/* Top 3 Connected Stepped Podium Shoutout */}
       {topThree.length > 0 && (
-        <section
-          aria-label="Podium 3 besar"
-          className="rounded-2xl border border-hairline bg-[radial-gradient(ellipse_at_50%_0%,#fffaf0,#edf1e4_85%)] px-4 pb-6 pt-6 sm:px-6 sm:pt-8"
-        >
-          <div className="mb-7 text-center">
-            <p className="editorial-label text-gold">Podium 3 Besar</p>
-            <h2 className="section-title mt-1">Pemenang Teratas</h2>
-          </div>
-
-          <div className="mx-auto flex max-w-4xl flex-col gap-5 md:flex-row md:flex-wrap md:items-end md:justify-center md:gap-3.5">
-            {topThree.map((item) => {
-              const rankTier = item.rank <= 3 ? item.rank : 3;
-              const isFirst = rankTier === 1;
-              const RankIcon = isFirst ? Crown : Medal;
-              const metaText = [item.category, item.outfitTitle]
-                .filter(Boolean)
-                .join(" • ");
-
-              const orderClass =
-                rankTier === 2
-                  ? "md:order-1"
-                  : rankTier === 1
-                    ? "md:order-2 md:flex-[1.14] md:max-w-[19.5rem] md:z-10"
-                    : "md:order-3";
-
-              const medallionClass =
-                rankTier === 1
-                  ? "size-14 -mb-6 bg-[linear-gradient(145deg,#fbe8b2,#c99c3e)] text-[#4e3608] md:size-16 md:-mb-7"
-                  : rankTier === 2
-                    ? "size-12 -mb-5 bg-[linear-gradient(145deg,#f3f6f1,#b8c4b5)] text-[#26382b] md:size-13 md:-mb-6"
-                    : "size-12 -mb-5 bg-[linear-gradient(145deg,#f7e6d5,#c69262)] text-[#522e11] md:size-13 md:-mb-6";
-
-              const plaqueClass =
-                rankTier === 1
-                  ? "border-[#c59b49] bg-[linear-gradient(180deg,#fffef9_0%,#fcf6e6_100%)] md:min-h-[9rem]"
-                  : "border-hairline bg-[#fffdf7] md:min-h-[8.25rem]";
-
-              const pedestalClass =
-                rankTier === 1
-                  ? "border-[#c59b49] bg-[linear-gradient(180deg,#f8e8b8_0%,#dfc06f_58%,#cca44c_100%)] md:h-[8.75rem]"
-                  : rankTier === 2
-                    ? "border-[#9eab9c] bg-[linear-gradient(180deg,#eef2ec_0%,#d4ddd1_60%,#bcc8b8_100%)] md:h-[6.75rem]"
-                    : "border-[#c2986e] bg-[linear-gradient(180deg,#f5e7d8_0%,#dfc2a4_60%,#c8a27d_100%)] md:h-[5.35rem]";
-
-              return (
-                <div
-                  key={item.participantId}
-                  className={`flex min-w-0 flex-1 flex-col items-center text-center md:min-w-[12rem] md:max-w-[19.5rem] ${orderClass}`}
-                >
-                  <div
-                    className={`relative z-10 grid place-items-center rounded-full border-[3px] border-[#fffdf7] shadow-md ${medallionClass}`}
-                    aria-hidden="true"
-                  >
-                    <RankIcon className={isFirst ? "size-6" : "size-5"} />
-                  </div>
-
-                  <div
-                    className={`flex w-full flex-col items-center justify-center rounded-t-2xl border border-b-0 px-4 pb-3.5 pt-8 sm:px-5 ${plaqueClass}`}
-                  >
-                    <div className="flex flex-wrap items-center justify-center gap-1.5">
-                      <span
-                        className={`text-[11px] font-bold uppercase tracking-[0.12em] ${
-                          isFirst ? "text-[#785b2a]" : "text-muted"
-                        }`}
-                      >
-                        Juara {item.rank} · No. #{String(item.orderNo).padStart(2, "0")}
-                      </span>
-                      {item.isTied && (
-                        <Badge variant="danger" className="text-[10px] font-bold tracking-wider">
-                          SERI
-                        </Badge>
-                      )}
-                    </div>
-
-                    <h3
-                      title={item.name}
-                      className={`font-editorial mt-1.5 line-clamp-2 font-semibold leading-tight tracking-tight text-ink ${
-                        isFirst ? "text-2xl" : "text-xl"
-                      }`}
-                    >
-                      {item.name}
-                    </h3>
-
-                    {metaText && (
-                      <p
-                        title={metaText}
-                        className="mt-1 line-clamp-2 text-xs text-muted [overflow-wrap:anywhere]"
-                      >
-                        {metaText}
-                      </p>
-                    )}
-                  </div>
-
-                  <div
-                    className={`flex w-full items-center justify-between gap-3 rounded-b-xl border px-4 py-3 shadow-[inset_0_2px_0_rgba(255,255,255,0.65)] md:flex-col md:justify-center md:gap-1 ${pedestalClass}`}
-                  >
-                    <span className="font-editorial text-2xl font-bold leading-none text-ink md:text-3xl">
-                      {item.rank}
-                    </span>
-                    <div className="text-right md:text-center">
-                      <span className="tabular-nums inline-flex items-baseline gap-1 rounded-full border border-black/10 bg-white/90 px-3 py-0.5 text-sm font-bold text-action">
-                        {item.voteCount.toLocaleString("id-ID")}
-                        <span className="text-[11px] font-semibold text-muted">suara</span>
-                      </span>
-</div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <div
-            className="mx-auto hidden h-2 max-w-4xl rounded-full bg-[linear-gradient(90deg,transparent,#b8c2ae_10%,#87987d_50%,#b8c2ae_90%,transparent)] md:block"
-            aria-hidden="true"
-          />
+        <section className="overflow-hidden rounded-2xl border border-hairline bg-[radial-gradient(ellipse_at_50%_0%,#fffaf0,#edf1e4_85%)] px-3 pb-4 pt-5 text-center sm:px-6">
+          <h2 className="section-title">Podium 3 Besar</h2>
+          <WinnerPodium standings={topThree} />
         </section>
       )}
-
 
       {hasPureTies && (
         <p role="status" className="flex items-start gap-2 rounded-xl border border-gold/30 bg-gold-soft p-4 text-sm text-gold">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-          Peserta dengan jumlah suara yang sama berbagi peringkat.
+          Peserta dengan hasil penilaian setara berbagi peringkat.
         </p>
       )}
 
@@ -358,17 +250,35 @@ export function LeaderboardClient() {
         {data.rankings.length > 0 ? (
           <ul className="divide-y divide-hairline border-t border-hairline">
             {data.rankings.map((row) => (
-              <li className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:grid-cols-[3rem_minmax(0,1fr)_6rem] sm:px-5" key={row.participantId}>
-                <span className="tabular-nums text-sm font-semibold text-action">{row.hasVotes ? `#${row.rank}` : "—"}</span>
-                <div>
-                  <p className="text-sm font-semibold [overflow-wrap:anywhere]">
-                    {row.name} {row.isTied && <Badge variant="gold">Seri</Badge>}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted">
-                    No. {row.orderNo}{row.category && ` · ${row.category}`}
-                  </p>
-                </div>
-                <span className="tabular-nums text-right text-sm font-semibold">{row.voteCount.toLocaleString("id-ID")} suara</span>
+              <li key={row.participantId}>
+                <details className="group">
+                  <summary className="grid cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:grid-cols-[3rem_minmax(0,1fr)_8rem] sm:px-5">
+                    <span className="tabular-nums text-sm font-semibold text-action">{row.hasVotes ? `#${row.rank}` : "—"}</span>
+                    <div>
+                      <p className="text-sm font-semibold [overflow-wrap:anywhere]">
+                        {row.name} {row.isTied && <Badge variant="gold">Seri</Badge>}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted">
+                        No. {row.orderNo}{row.category && ` · ${row.category}`}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-end gap-2">
+                      <span className="tabular-nums text-right text-sm font-semibold">
+                        {row.hasVotes ? scoreFormat.format(row.weightedTotalScore) : "—"}
+                        <span className="mt-0.5 block text-xs font-normal text-muted">{row.totalVoters} penilai</span>
+                      </span>
+                      <ChevronDown className="size-4 shrink-0 text-muted group-open:rotate-180" aria-hidden="true" />
+                    </div>
+                  </summary>
+                  <dl className="grid gap-2 border-t border-hairline bg-canvas px-5 py-3 text-sm">
+                    {data.criteria.map((criterion) => (
+                      <div key={criterion.id} className="flex items-start justify-between gap-4">
+                        <dt className="text-muted">{criterion.name} ({Math.round(criterion.normalizedWeight * 100)}%)</dt>
+                        <dd className="tabular-nums font-semibold">{row.criterionTotals[criterion.id] ?? 0}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </details>
               </li>
             ))}
           </ul>

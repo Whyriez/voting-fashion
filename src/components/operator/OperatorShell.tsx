@@ -10,6 +10,7 @@ import {
   Building2,
   UserCheck,
   Settings,
+  SlidersHorizontal,
   LogOut,
   Menu,
   X,
@@ -42,6 +43,7 @@ const navItems: Array<{
   { href: "/operator/participants", label: "Peserta", icon: Users },
   { href: "/operator/satker", label: "Satuan Kerja", icon: Building2 },
   { href: "/operator/users", label: "Pengguna / Akun", icon: UserCheck },
+  { href: "/operator/criteria", label: "Aspek Penilaian", icon: SlidersHorizontal },
   { href: "/operator/settings", label: "Pengaturan & Sesi", icon: Settings },
 ];
 

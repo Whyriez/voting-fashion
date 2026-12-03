@@ -7,7 +7,6 @@ export interface PublicParticipantSummary {
   name: string;
   category: string | null;
   outfitTitle: string | null;
-  photoUrl: string | null;
   isOnStage: boolean;
   isActive: boolean;
   hasVoted: boolean;

@@ -9,10 +9,10 @@ import {
 } from "@/lib/stage-types";
 
 const globalForStage = globalThis as typeof globalThis & {
-  __favoriteStageState?: StageState;
+  __ratedStageState?: StageState;
 };
 
-const STAGE_FILE_PATH = path.join(process.cwd(), ".tmp", "favorite-stage-state.json");
+const STAGE_FILE_PATH = path.join(process.cwd(), ".tmp", "rated-stage-state.json");
 
 function createDefaultStageState(): StageState {
   return {
@@ -39,8 +39,8 @@ function clampRevealDurationMs(value: number | undefined, fallback: number): num
 }
 
 function loadInitialStageState(): StageState {
-  if (globalForStage.__favoriteStageState) {
-    return globalForStage.__favoriteStageState;
+  if (globalForStage.__ratedStageState) {
+    return globalForStage.__ratedStageState;
   }
 
   try {
@@ -62,7 +62,7 @@ function loadInitialStageState(): StageState {
           show: parsed.show ?? null,
           updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : new Date().toISOString(),
         };
-        globalForStage.__favoriteStageState = restored;
+        globalForStage.__ratedStageState = restored;
         return restored;
       }
     }
@@ -71,12 +71,12 @@ function loadInitialStageState(): StageState {
   }
 
   const initial = createDefaultStageState();
-  globalForStage.__favoriteStageState = initial;
+  globalForStage.__ratedStageState = initial;
   return initial;
 }
 
 function persistStageState(state: StageState): StageState {
-  globalForStage.__favoriteStageState = state;
+  globalForStage.__ratedStageState = state;
   try {
     const dir = path.dirname(STAGE_FILE_PATH);
     fs.mkdirSync(dir, { recursive: true });
@@ -108,7 +108,7 @@ async function buildShowSnapshot(): Promise<
   if (rankings.length === 0) {
     return {
       ok: false,
-      error: "Belum ada suara masuk.",
+      error: "Belum ada penilaian masuk.",
     };
   }
 

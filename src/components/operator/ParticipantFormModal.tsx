@@ -12,7 +12,6 @@ export interface ParticipantItem {
   name: string;
   category: string | null;
   outfitTitle: string | null;
-  photoUrl: string | null;
   isActive: boolean;
   isOnStage: boolean;
 }

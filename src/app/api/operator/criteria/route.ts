@@ -11,7 +11,7 @@ export async function GET() {
     prisma.criterion.findMany({
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     }),
-    prisma.score.count(),
+    prisma.favoriteRating.count(),
   ]);
 
   return NextResponse.json({

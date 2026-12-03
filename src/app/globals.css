@@ -108,11 +108,14 @@ body {
 }
 
 .runway-hero::before, .auth-art::before {
+  --fabric-lines: repeating-linear-gradient(124deg, transparent 0 34px, #6c845538 35px 36px, transparent 37px 44px, #aa88483d 45px 46px, transparent 47px 82px);
+  --fabric-color: radial-gradient(ellipse at 85% 25%, #c9d6bd 0%, #e7dfbf 63%, #f7f2e4 100%);
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(90deg, #f7f2e4 0%, #f7f2e4e8 25%, #f7f2e476 56%, transparent 78%),
-    url("/images/rona-runway.webp") 63% 22% / cover;
+  background:
+    linear-gradient(90deg, #f7f2e4 5%, #f7f2e4dd 37%, transparent 87%),
+    var(--fabric-lines), var(--fabric-color);
   content: "";
 }
 
@@ -146,18 +149,9 @@ body {
 }
 
 .auth-art::before {
-  background: linear-gradient(0deg, #f7f2e4 0%, #f7f2e4e6 16%, #f7f2e429 57%, transparent 77%),
-    url("/images/rona-runway.webp") 76% 37% / cover;
-}
-
-.participant-initials {
-  container-type: inline-size;
-}
-
-.participant-initials > span {
-  font-size: clamp(.75rem, 32cqw, 3.75rem);
-  font-weight: 500;
-  line-height: 1;
+  background:
+    linear-gradient(0deg, #f7f2e4 4%, #f7f2e4cb 26%, transparent 65%),
+    var(--fabric-lines), var(--fabric-color);
 }
 
 @media (min-width: 1024px) {
@@ -168,8 +162,9 @@ body {
 
 @media (max-width: 639px) {
   .runway-hero::before {
-    background: linear-gradient(0deg, #f7f2e4 7%, #f7f2e4f5 24%, #f7f2e4c2 43%, #f7f2e426 76%),
-      url("/images/rona-runway.webp") 78% 20% / cover;
+    background-image:
+      linear-gradient(0deg, #f7f2e4 8%, #f7f2e4ec 39%, transparent 95%),
+      var(--fabric-lines), var(--fabric-color);
   }
 }
 

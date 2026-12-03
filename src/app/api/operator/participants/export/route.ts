@@ -16,7 +16,6 @@ export async function GET() {
       name: true,
       category: true,
       outfitTitle: true,
-      photoUrl: true,
       isActive: true,
     },
   });
@@ -27,7 +26,6 @@ export async function GET() {
       name: p.name,
       category: p.category ?? "",
       outfitTitle: p.outfitTitle ?? "",
-      photoUrl: p.photoUrl ?? "",
       isActiveLabel: p.isActive ? "Ya" : "Tidak",
     }))
   );

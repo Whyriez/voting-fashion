@@ -1,19 +1,5 @@
 import { z } from "zod";
 
-export function isValidPhotoUrl(value: string): boolean {
-  const trimmed = value.trim();
-  if (!trimmed) return true;
-  if (trimmed.startsWith("/uploads/")) {
-    return !trimmed.includes("..") && !trimmed.includes("\\");
-  }
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
 const optionalTrimmedString = (max: number) =>
   z
     .string()
@@ -134,20 +120,6 @@ export const resetVotesSchema = z.object({
   }),
 });
 
-const photoUrlSchema = z
-  .string()
-  .trim()
-  .max(500, "URL foto terlalu panjang")
-  .optional()
-  .nullable()
-  .refine((val) => !val || isValidPhotoUrl(val), {
-    message: "URL foto harus diawali http://, https://, atau path /uploads/ yang valid.",
-  })
-  .transform((val) => {
-    if (!val || val.trim() === "") return null;
-    return val.trim();
-  });
-
 export const participantCreateSchema = z.object({
   orderNo: z.coerce
     .number()
@@ -161,7 +133,6 @@ export const participantCreateSchema = z.object({
     .max(120, "Nama peserta maksimal 120 karakter"),
   category: optionalTrimmedString(80),
   outfitTitle: optionalTrimmedString(140),
-  photoUrl: photoUrlSchema,
   isActive: z.boolean().optional().default(true),
   isOnStage: z.boolean().optional().default(false),
 });
@@ -181,7 +152,6 @@ export const participantUpdateSchema = z.object({
     .optional(),
   category: optionalTrimmedString(80),
   outfitTitle: optionalTrimmedString(140),
-  photoUrl: photoUrlSchema,
   isActive: z.boolean().optional(),
   isOnStage: z.boolean().optional(),
 });

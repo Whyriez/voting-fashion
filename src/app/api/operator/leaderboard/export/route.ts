@@ -9,12 +9,15 @@ export async function GET() {
   const operator = await requireOperator();
   if (!operator) return unauthorizedResponse();
 
-  const { rankings } = await getOperatorLeaderboardData();
+  const { rankings, criteria } = await getOperatorLeaderboardData();
   return new NextResponse(buildCsvDocument(
-    ["Peringkat", "Status Seri", "No Urut", "Nama Peserta", "Kategori", "Jumlah Suara"],
+    ["Peringkat", "Status Seri", "No Urut", "Nama Peserta", "Kategori",
+      ...criteria.map((criterion) => criterion.name), "Jumlah Penilai", "Skor Berbobot"],
     rankings.map((row) => [
       row.hasVotes ? row.rank : "", row.isTied ? "SERI" : "",
-      row.orderNo, row.name, row.category, row.voteCount,
+      row.orderNo, row.name, row.category,
+      ...criteria.map((criterion) => row.criterionTotals[criterion.id] ?? 0),
+      row.totalVoters, row.weightedTotalScore.toFixed(2),
     ]),
   ), {
     headers: {

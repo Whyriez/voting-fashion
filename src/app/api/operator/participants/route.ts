@@ -10,6 +10,7 @@ export async function GET() {
 
   const participants = await prisma.participant.findMany({
     orderBy: [{ orderNo: "asc" }, { createdAt: "asc" }],
+    omit: { photoUrl: true },
   });
 
   return NextResponse.json({ participants });
@@ -38,12 +39,12 @@ export async function POST(request: NextRequest) {
       }
 
       return tx.participant.create({
+        omit: { photoUrl: true },
         data: {
           orderNo: parsed.data.orderNo,
           name: parsed.data.name,
           category: parsed.data.category,
           outfitTitle: parsed.data.outfitTitle,
-          photoUrl: parsed.data.photoUrl,
           isActive: parsed.data.isActive,
           isOnStage: parsed.data.isOnStage,
         },

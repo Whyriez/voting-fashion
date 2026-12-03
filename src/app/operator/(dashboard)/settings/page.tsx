@@ -27,6 +27,7 @@ interface EventSettingsData {
   eventName: string;
   eventSubtitle: string;
   votingOpen: boolean;
+  maxRating: number;
   registrationOpen: boolean;
   registrationStartAt: string | null;
   registrationEndAt: string | null;
@@ -58,6 +59,7 @@ export default function OperatorSettingsPage() {
   const [eventName, setEventName] = useState("");
   const [eventSubtitle, setEventSubtitle] = useState("");
   const [votingOpen, setVotingOpen] = useState(false);
+  const [maxRating, setMaxRating] = useState(10);
   const [registrationOpen, setRegistrationOpen] = useState(true);
   const [registrationStartLocal, setRegistrationStartLocal] = useState("");
   const [registrationEndLocal, setRegistrationEndLocal] = useState("");
@@ -87,6 +89,7 @@ export default function OperatorSettingsPage() {
       setEventName(data.settings.eventName);
       setEventSubtitle(data.settings.eventSubtitle);
       setVotingOpen(data.settings.votingOpen);
+      setMaxRating(data.settings.maxRating);
       setRegistrationOpen(data.settings.registrationOpen);
       setRegistrationStartLocal(
         toDatetimeLocalValue(data.settings.registrationStartAt)
@@ -178,15 +181,7 @@ export default function OperatorSettingsPage() {
     e.preventDefault();
     setSaving(true);
     try {
-      const payload = votingOpen
-        ? {
-            eventName,
-            eventSubtitle,
-          }
-        : {
-            eventName,
-            eventSubtitle,
-          };
+      const payload = { eventName, eventSubtitle, maxRating: votingOpen ? undefined : maxRating };
 
       const res = await fetch("/api/operator/settings", {
         method: "PATCH",
@@ -369,7 +364,10 @@ export default function OperatorSettingsPage() {
             required
           />
 
-          <p className="rounded-xl border border-hairline bg-canvas px-4 py-3 text-sm text-muted">Setiap akun bisa memilih hingga tiga peserta. Selama voting dibuka, pilihan dapat dibatalkan dari detail peserta.</p>
+          <Input name="maxRating" label="Jumlah bintang per aspek" type="number" min={2} max={10}
+            value={maxRating} disabled={votingOpen} onChange={(event) => setMaxRating(Number(event.target.value))}
+            hint={votingOpen ? "Tutup voting untuk menyesuaikan skala bintang." : undefined} required />
+          <p className="rounded-xl border border-hairline bg-canvas px-4 py-3 text-sm text-muted">Setiap akun bisa menilai hingga tiga peserta. Nilai bintang wajib diisi pada semua aspek aktif.</p>
 
           <div className="flex justify-end pt-2">
             <Button type="submit" loading={saving}>

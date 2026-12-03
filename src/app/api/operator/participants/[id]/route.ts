@@ -21,7 +21,7 @@ export async function PATCH(
     );
   }
 
-  const existing = await prisma.participant.findUnique({ where: { id } });
+  const existing = await prisma.participant.findUnique({ where: { id }, select: { id: true } });
   if (!existing) {
     return NextResponse.json({ error: "Peserta tidak ditemukan." }, { status: 404 });
   }
@@ -38,6 +38,7 @@ export async function PATCH(
       return tx.participant.update({
         where: { id },
         data: parsed.data,
+        omit: { photoUrl: true },
       });
     });
 
@@ -68,7 +69,7 @@ export async function DELETE(
   if (!operator) return unauthorizedResponse();
 
   const { id } = await context.params;
-  const existing = await prisma.participant.findUnique({ where: { id } });
+  const existing = await prisma.participant.findUnique({ where: { id }, select: { id: true } });
   if (!existing) {
     return NextResponse.json({ error: "Peserta tidak ditemukan." }, { status: 404 });
   }

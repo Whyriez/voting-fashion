@@ -67,10 +67,19 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Tutup sesi voting terlebih dahulu untuk mengubah saldo poin atau skala maksimal",
+            "Tutup sesi voting terlebih dahulu untuk mengubah skala penilaian.",
         },
         { status: 400 }
       );
+    }
+  }
+
+  if (parsed.data.maxRating !== undefined && parsed.data.maxRating < current.maxRating) {
+    const overNewScale = await prisma.favoriteRating.findFirst({
+      where: { rating: { gt: parsed.data.maxRating } }, select: { rating: true },
+    });
+    if (overNewScale) {
+      return NextResponse.json({ error: "Skala baru lebih rendah dari penilaian yang sudah tersimpan." }, { status: 400 });
     }
   }
 

@@ -4,7 +4,6 @@ export interface ScoringParticipant {
   name: string;
   category: string | null;
   outfitTitle: string | null;
-  photoUrl: string | null;
   isOnStage: boolean;
 }
 
@@ -31,12 +30,6 @@ export interface NormalizedCriterion {
   sortOrder: number;
 }
 
-export interface ScoringMeta {
-  pointBudget: number;
-  maxRating: number;
-  totalPointsDistributed: number;
-}
-
 export interface ParticipantRanking {
   rank: number;
   isTied: boolean;
@@ -45,7 +38,6 @@ export interface ParticipantRanking {
   name: string;
   category: string | null;
   outfitTitle: string | null;
-  photoUrl: string | null;
   isOnStage: boolean;
   hasVotes: boolean;
   totalVoters: number;
@@ -56,7 +48,6 @@ export interface ParticipantRanking {
 }
 
 export interface LeaderboardComputation {
-  scoringMeta: ScoringMeta;
   criteria: NormalizedCriterion[];
   rankings: ParticipantRanking[];
 }
@@ -67,7 +58,7 @@ function roundTo(value: number, decimals: number): number {
 }
 
 /**
- * Calculates Weighted SUM scores and 5-layer tie-broken rankings for the Point Budget system.
+ * Calculates weighted sums and tie-breakers from ratings on active aspects.
  *
  * Unvoted participants (totalRawPoints === 0 or totalVoters === 0) get weightedTotalScore = 0,
  * hasVotes = false, and are always placed at the bottom below all participants with points.
@@ -84,10 +75,8 @@ export function calculateLeaderboard(params: {
   criteria: ScoringCriterion[];
   scores: ScoringEntry[];
   maxRating: number;
-  pointBudget: number;
 }): LeaderboardComputation {
   const safeMaxRating = params.maxRating > 0 ? params.maxRating : 10;
-  const safePointBudget = params.pointBudget > 0 ? params.pointBudget : 200;
 
   const activeCriteria = params.criteria
     .filter((c) => c.isActive && c.weight > 0)
@@ -149,8 +138,6 @@ export function calculateLeaderboard(params: {
     }
   }
 
-  let totalPointsDistributed = 0;
-
   const computed = params.participants.map((participant) => {
     const stats = statsByParticipant.get(participant.id)!;
 
@@ -168,8 +155,6 @@ export function calculateLeaderboard(params: {
       totalRawPoints += critSum;
       weightedExact += critSum * criterion.normalizedWeight;
     }
-
-    totalPointsDistributed += totalRawPoints;
 
     const hasVotes = totalRawPoints > 0 && totalVoters > 0;
     const weightedScoreSort = hasVotes ? roundTo(weightedExact, 4) : 0;
@@ -261,7 +246,6 @@ export function calculateLeaderboard(params: {
       name: item.participant.name,
       category: item.participant.category,
       outfitTitle: item.participant.outfitTitle,
-      photoUrl: item.participant.photoUrl,
       isOnStage: item.participant.isOnStage,
       hasVotes: item.hasVotes,
       totalVoters: item.totalVoters,
@@ -273,11 +257,6 @@ export function calculateLeaderboard(params: {
   });
 
   return {
-    scoringMeta: {
-      pointBudget: safePointBudget,
-      maxRating: safeMaxRating,
-      totalPointsDistributed,
-    },
     criteria: normalizedCriteria,
     rankings,
   };

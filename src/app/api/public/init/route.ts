@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_EVENT_NAME, resolveEventName } from "@/lib/event-brand.mjs";
-import { MAX_FAVORITES, participantForVoting } from "@/lib/favorite-votes";
+import { MAX_FAVORITES, participantFields } from "@/lib/favorite-votes";
 import { evaluateRegistrationWindow } from "@/lib/registration";
 import { getVoterSession } from "@/lib/voter-auth";
 
@@ -19,7 +19,7 @@ export async function GET() {
   const participants = await prisma.participant.findMany({
     where: { OR: [{ isActive: true }, { id: { in: [...chosen] } }] },
     orderBy: { orderNo: "asc" },
-    select: participantForVoting,
+    select: participantFields,
   });
 
   return NextResponse.json({

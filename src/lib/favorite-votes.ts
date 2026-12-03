@@ -1,12 +1,11 @@
 export const MAX_FAVORITES = 3;
 
-export const participantForVoting = {
+export const participantFields = {
   id: true,
   orderNo: true,
   name: true,
   category: true,
   outfitTitle: true,
-  photoUrl: true,
   isActive: true,
   isOnStage: true,
 } as const;

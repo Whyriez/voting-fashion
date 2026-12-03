@@ -5,7 +5,6 @@ export interface ExcelParticipantRow {
   name: string;
   category: string;
   outfitTitle: string;
-  photoUrl: string;
   isActiveLabel: "Ya" | "Tidak";
 }
 
@@ -60,11 +59,10 @@ export async function buildParticipantsExcelBuffer(
     { header: "Nama Peserta", key: "name", width: 30 },
     { header: "Satuan Kerja", key: "category", width: 28 },
     { header: "Nama Busana", key: "outfitTitle", width: 32 },
-    { header: "URL Foto", key: "photoUrl", width: 44 },
     { header: "Aktif", key: "isActiveLabel", width: 12 },
   ];
 
-  sheet.autoFilter = `A1:F${Math.max(2, rows.length + 1)}`;
+  sheet.autoFilter = `A1:E${Math.max(2, rows.length + 1)}`;
 
   const headerRow = sheet.getRow(1);
   headerRow.height = 28;
@@ -94,14 +92,13 @@ export async function buildParticipantsExcelBuffer(
       name: row.name,
       category: row.category,
       outfitTitle: row.outfitTitle,
-      photoUrl: row.photoUrl,
       isActiveLabel: row.isActiveLabel,
     });
     added.height = 22;
     added.eachCell({ includeEmpty: true }, (cell, colNumber) => {
       cell.alignment = {
         vertical: "middle",
-        horizontal: colNumber === 1 || colNumber === 6 ? "center" : "left",
+        horizontal: colNumber === 1 || colNumber === 5 ? "center" : "left",
       };
       cell.border = {
         bottom: { style: "thin", color: { argb: "FFE6E3DC" } },
@@ -112,7 +109,7 @@ export async function buildParticipantsExcelBuffer(
   // Excel applies the dropdown to new rows in this range.
   const maxValidationRow = Math.max(500, rows.length + 100);
   for (let rowIdx = 2; rowIdx <= maxValidationRow; rowIdx++) {
-    sheet.getCell(`F${rowIdx}`).dataValidation = {
+    sheet.getCell(`E${rowIdx}`).dataValidation = {
       type: "list",
       allowBlank: true,
       formulae: ['"Ya,Tidak"'],
@@ -140,7 +137,7 @@ export async function parseParticipantsExcelBuffer(
   if (!sheet) return [];
 
   const parsedRows: string[][] = [];
-  const maxCols = Math.max(sheet.columnCount, 6);
+  const maxCols = sheet.columnCount;
 
   sheet.eachRow({ includeEmpty: false }, (row) => {
     const cells: string[] = [];

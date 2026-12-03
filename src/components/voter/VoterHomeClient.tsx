@@ -263,7 +263,7 @@ export function VoterHomeClient() {
                     ? "Masuk untuk Memilih"
                     : onStageParticipant.hasVoted
                     ? "Lihat pilihan"
-                    : atLimit || !data.event.votingOpen ? "Lihat peserta" : "Pilih peserta ini"}
+                    : atLimit || !data.event.votingOpen ? "Lihat peserta" : "Beri penilaian"}
                   <ArrowUpRight className="size-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -309,7 +309,7 @@ export function VoterHomeClient() {
                 {isLoggedIn ? `${data.selection.used} dari ${data.selection.limit} pilihan terpakai` : `Maksimal ${data.selection.limit} peserta per akun`}
               </p>
               <p className="mt-0.5 text-xs leading-relaxed text-muted">
-                {isLoggedIn ? (atLimit ? "Batalkan salah satu pilihan dari detail peserta untuk memilih lagi." : "Satu suara untuk setiap peserta yang Anda pilih.") : <>Gunakan <Link href="/login" className="font-semibold text-action underline underline-offset-2">akun penonton</Link> untuk memilih peserta.</>}
+                {isLoggedIn ? (atLimit ? "Batalkan salah satu pilihan dari detail peserta untuk memilih lagi." : "Beri bintang per aspek untuk setiap peserta yang Anda pilih.") : <>Gunakan <Link href="/login" className="font-semibold text-action underline underline-offset-2">akun penonton</Link> untuk memilih peserta.</>}
               </p>
               {!isLoggedIn && !data.registration.canRegister && (
                 <p className="mt-1 text-xs leading-relaxed text-muted">{data.registration.message}</p>
