@@ -12,6 +12,7 @@ import {
   Users,
   UserCheck,
   Clock,
+  QrCode,
 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -19,6 +20,8 @@ import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
+import { QrShareModal } from "@/components/operator/QrShareModal";
+import { DEFAULT_EVENT_NAME } from "@/lib/event-brand.mjs";
 
 interface VoterUserItem {
   id: string;
@@ -77,6 +80,24 @@ export default function OperatorUsersPage() {
 
   const [deleteTarget, setDeleteTarget] = useState<VoterUserItem | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  const [regQrOpen, setRegQrOpen] = useState(false);
+  const [registerUrl, setRegisterUrl] = useState("");
+  const [eventName, setEventName] = useState(DEFAULT_EVENT_NAME);
+
+  useEffect(() => {
+    setRegisterUrl(`${window.location.origin}/register`);
+    fetch("/api/operator/settings", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { settings?: { eventName?: string } } | null) => {
+        if (json?.settings?.eventName) {
+          setEventName(json.settings.eventName);
+        }
+      })
+      .catch(() => {
+        // Keep default event name cleanly
+      });
+  }, []);
 
   const loadUsers = useCallback(
     async (silent = false) => {
@@ -193,14 +214,20 @@ export default function OperatorUsersPage() {
           </p>
         </div>
 
-        <Button
-          variant="secondary"
-          onClick={() => loadUsers(false)}
-          loading={refreshing}
-        >
-          <RefreshCw className="h-4 w-4" />
-          Refresh
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="gold" onClick={() => setRegQrOpen(true)}>
+            <QrCode className="h-4 w-4" />
+            QR Registrasi
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => loadUsers(false)}
+            loading={refreshing}
+          >
+            <RefreshCw className="h-4 w-4" />
+            Refresh
+          </Button>
+        </div>
       </div>
 
       {/* 3 KPI Summary Cards */}
@@ -476,6 +503,19 @@ export default function OperatorUsersPage() {
           </Button>
         </div>
       </Modal>
+
+      <QrShareModal
+        open={regQrOpen}
+        onClose={() => setRegQrOpen(false)}
+        publicUrl={registerUrl}
+        eventName={eventName}
+        title="QR Code Registrasi Akun Penonton"
+        subtitle="Siap cetak untuk meja tanda tangan / registrasi depan. Langsung mengarah ke halaman pendaftaran akun."
+        posterBadge="MEJA REGISTRASI PENILAI"
+        posterHeadline="Scan untuk Daftar Akun"
+        posterInstruction="Arahkan kamera HP untuk langsung menuju halaman pendaftaran akun penilai."
+        downloadFileName="qr-registrasi-akun"
+      />
     </div>
   );
 }

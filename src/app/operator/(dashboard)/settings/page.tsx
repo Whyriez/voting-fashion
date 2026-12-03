@@ -83,6 +83,8 @@ export default function OperatorSettingsPage() {
   const [publicUrl, setPublicUrl] = useState("");
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
+  const [regQrOpen, setRegQrOpen] = useState(false);
+  const [copiedRegUrl, setCopiedRegUrl] = useState(false);
 
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [resetConfirmation, setResetConfirmation] = useState("");
@@ -246,12 +248,24 @@ export default function OperatorSettingsPage() {
     }
   }
 
+  const registerUrl = publicUrl
+    ? `${publicUrl.replace(/\/+$/, "")}/register`
+    : "";
+
   async function handleCopyUrl() {
     if (!publicUrl) return;
     await navigator.clipboard.writeText(publicUrl);
     setCopied(true);
     showToast("Link voting disalin ke clipboard.", "success");
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  async function handleCopyRegisterUrl() {
+    if (!registerUrl) return;
+    await navigator.clipboard.writeText(registerUrl);
+    setCopiedRegUrl(true);
+    showToast("Link registrasi langsung disalin ke clipboard.", "success");
+    setTimeout(() => setCopiedRegUrl(false), 2000);
   }
 
   async function handleResetVotes(e: React.FormEvent) {
@@ -636,6 +650,31 @@ export default function OperatorSettingsPage() {
             </Button>
           </div>
         </form>
+
+        <div className="mt-5 flex flex-col justify-between gap-4 rounded-xl border border-gold/35 bg-[var(--accent-gold-soft)]/35 p-4 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1 space-y-1">
+            <p className="text-sm font-semibold text-ink">
+              QR Code Meja Registrasi (Langsung ke Halaman Daftar)
+            </p>
+            <p className="text-xs text-muted">
+              Cetak poster QR siap pakai untuk meja registrasi / tanda tangan di depan agar tamu langsung diarahkan ke halaman pendaftaran akun.
+            </p>
+            <p className="mt-1.5 truncate rounded-lg border border-hairline bg-surface px-3 py-1.5 font-mono text-xs text-ink">
+              {registerUrl || "http://localhost:3000/register"}
+            </p>
+          </div>
+
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button variant="secondary" size="sm" onClick={handleCopyRegisterUrl}>
+              {copiedRegUrl ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedRegUrl ? "Tersalin" : "Salin Link Daftar"}
+            </Button>
+            <Button variant="gold" size="sm" onClick={() => setRegQrOpen(true)}>
+              <QrCode className="h-3.5 w-3.5" />
+              Generate QR Registrasi
+            </Button>
+          </div>
+        </div>
       </Card>
 
       {/* Danger Zone */}
@@ -672,6 +711,19 @@ export default function OperatorSettingsPage() {
         onClose={() => setQrOpen(false)}
         publicUrl={publicUrl}
         eventName={eventName}
+      />
+
+      <QrShareModal
+        open={regQrOpen}
+        onClose={() => setRegQrOpen(false)}
+        publicUrl={registerUrl}
+        eventName={eventName}
+        title="QR Code Registrasi Akun Penonton"
+        subtitle="Siap cetak untuk meja tanda tangan / registrasi depan. Langsung mengarah ke halaman pendaftaran akun."
+        posterBadge="MEJA REGISTRASI PENILAI"
+        posterHeadline="Scan untuk Daftar Akun"
+        posterInstruction="Arahkan kamera HP untuk langsung menuju halaman pendaftaran akun penilai."
+        downloadFileName="qr-registrasi-akun"
       />
 
       <Modal
