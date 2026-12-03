@@ -19,8 +19,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: `${DEFAULT_EVENT_NAME} | Voting Fashion Show`,
-  description: "Aplikasi penilaian penonton untuk acara Fashion Show",
+  title: `${DEFAULT_EVENT_NAME} | Penilaian Penonton`,
+  description: `Penilaian penonton untuk kegiatan ${DEFAULT_EVENT_NAME}`,
 };
 
 export default function RootLayout({

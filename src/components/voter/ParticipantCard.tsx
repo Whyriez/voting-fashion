@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Check, Sparkles } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { ParticipantAvatar } from "@/components/voter/ParticipantAvatar";
 
 export interface PublicParticipantSummary {
@@ -27,7 +27,7 @@ export function ParticipantCard({
   return (
     <Link
       href={href}
-      className={`group grid min-w-0 grid-cols-[5.25rem_minmax(0,1fr)] overflow-hidden rounded-xl border bg-surface transition-colors hover:border-gold sm:grid-cols-1 sm:grid-rows-[auto_1fr] sm:rounded-2xl ${participant.isOnStage ? "border-gold" : "border-hairline"}`}
+      className={`card-interactive group grid min-w-0 grid-cols-[5.25rem_minmax(0,1fr)] overflow-hidden rounded-xl border bg-surface hover:border-gold sm:grid-cols-1 sm:grid-rows-[auto_1fr] sm:rounded-2xl ${participant.isOnStage ? "border-gold ring-1 ring-gold/20" : "border-hairline"}`}
     >
       <div className="relative min-h-[8.5rem] overflow-hidden bg-subtle sm:aspect-[4/3]">
         <ParticipantAvatar
@@ -43,23 +43,38 @@ export function ParticipantCard({
       </div>
       <div className="flex min-w-0 flex-col p-3 sm:p-4">
         {participant.isOnStage && (
-          <span className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-bold text-gold">
-            <Sparkles className="size-3.5" /> Sedang tampil
+          <span className="mb-1.5 inline-flex items-center gap-2 text-[11px] font-bold text-gold">
+            <span className="relative flex size-2" aria-hidden="true">
+              <span className="animate-live-beacon absolute inline-flex size-full rounded-full bg-gold" />
+              <span className="relative inline-flex size-2 rounded-full bg-gold" />
+            </span>
+            Sedang tampil
           </span>
         )}
-        <h3 className="text-[1.08rem] font-semibold leading-tight tracking-[-0.026em] sm:text-xl">{participant.name}</h3>
+        <h3 className="text-[1.08rem] font-semibold leading-tight tracking-[-0.026em] sm:text-xl">
+          {participant.name}
+        </h3>
         {(participant.outfitTitle || participant.category) && (
           <p className="mt-1.5 text-xs leading-relaxed text-muted [overflow-wrap:anywhere]">
-            {[participant.outfitTitle, participant.category].filter(Boolean).join(" • ")}
+            {[participant.outfitTitle, participant.category]
+              .filter(Boolean)
+              .join(" • ")}
           </p>
         )}
         <div className="mt-auto flex items-center justify-between gap-1.5 pt-2.5 sm:pt-4">
-          <span className={`inline-flex min-w-0 items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold leading-tight ${hasPoints ? "bg-success-soft text-success" : "bg-subtle text-muted"}`}>
+          <span
+            className={`inline-flex min-w-0 items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold leading-tight ${
+              hasPoints ? "bg-success-soft text-success" : "bg-subtle text-muted"
+            }`}
+          >
             {hasPoints && <Check className="size-3 shrink-0" />}
             {hasPoints ? `${participant.myPoints} poin Anda` : "Lihat penilaian"}
           </span>
-          <span className="grid size-8 shrink-0 place-items-center rounded-full border border-hairline text-action transition-colors group-hover:border-action group-hover:bg-action group-hover:text-white">
-            <ArrowUpRight className="size-4" aria-hidden="true" />
+          <span className="grid size-8 shrink-0 place-items-center rounded-full border border-hairline text-action transition-all duration-200 group-hover:border-action group-hover:bg-action group-hover:text-white">
+            <ArrowUpRight
+              className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
           </span>
         </div>
       </div>

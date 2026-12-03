@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Lock,
   RotateCcw,
-  Sparkles,
 } from "lucide-react";
 import { ParticipantAvatar } from "@/components/voter/ParticipantAvatar";
 import { StarRatingInput } from "@/components/voter/StarRatingInput";
@@ -399,7 +398,7 @@ export function VoteFormClient({ participantId }: VoteFormClientProps) {
   if (submittedSuccess) {
     return (
       <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center px-4 py-10">
-        <div className="w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center">
+        <div className="animate-modal-in w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--status-success-soft)] text-[var(--status-success)]">
             <CheckCircle2 className="h-7 w-7" />
           </div>
@@ -489,7 +488,7 @@ export function VoteFormClient({ participantId }: VoteFormClientProps) {
         )}
 
         <div className="grid min-w-0 items-start gap-5 md:grid-cols-[minmax(0,.8fr)_minmax(0,1.45fr)] md:gap-7">
-          <section className="grid min-w-0 grid-cols-[5.25rem_minmax(0,1fr)] overflow-hidden rounded-2xl border border-hairline bg-surface md:sticky md:top-23 md:grid-cols-1">
+          <section className="animate-fade-up grid min-w-0 grid-cols-[5.25rem_minmax(0,1fr)] overflow-hidden rounded-2xl border border-hairline bg-surface md:sticky md:top-23 md:grid-cols-1">
             <ParticipantAvatar
               name={data.participant.name}
               photoUrl={data.participant.photoUrl}
@@ -513,8 +512,12 @@ export function VoteFormClient({ participantId }: VoteFormClientProps) {
                 </p>
               )}
               {data.participant.isOnStage && (
-                <span className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-gold-soft px-2 py-1 text-[11px] font-semibold text-gold">
-                  <Sparkles className="size-3" /> Sedang tampil
+                <span className="mt-3 inline-flex items-center gap-2 rounded-md bg-gold-soft px-2.5 py-1 text-[11px] font-semibold text-gold">
+                  <span className="relative flex size-2" aria-hidden="true">
+                    <span className="animate-live-beacon absolute inline-flex size-full rounded-full bg-gold" />
+                    <span className="relative inline-flex size-2 rounded-full bg-gold" />
+                  </span>
+                  Sedang tampil
                 </span>
               )}
             </div>
@@ -542,7 +545,7 @@ export function VoteFormClient({ participantId }: VoteFormClientProps) {
                   return (
                     <section
                       key={criterion.id}
-                      className="rounded-2xl border border-hairline bg-surface p-3.5 sm:p-5"
+                      className="animate-fade-up rounded-2xl border border-hairline bg-surface p-3.5 sm:p-5"
                     >
                       <div className="mb-3">
                         <h3 className="text-base font-bold">{criterion.name}</h3>

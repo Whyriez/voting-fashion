@@ -1,6 +1,6 @@
-# Rona Runway
+# Peragaan Busana BPS
 
-Aplikasi voting fashion show berbasis **Next.js (App Router), TypeScript, Tailwind CSS, dan Prisma ORM (SQLite / PostgreSQL)**.
+Aplikasi penilaian penonton untuk kegiatan Peragaan Busana BPS berbasis **Next.js (App Router), TypeScript, Tailwind CSS, dan Prisma ORM (SQLite / PostgreSQL)**.
 
 Penonton umum memiliki **Dompet Poin (Point Budget)** terbatas untuk mengalokasikan poin per aspek secara cepat lewat smartphone **tanpa perlu login**, sedangkan **Operator** memegang kendali penuh atas data peserta, aspek penilaian beserta bobotnya, saldo poin, buka/tutup sesi voting, serta akses eksklusif ke **Dashboard Peringkat Real-Time (Weighted SUM) & Export CSV**.
 

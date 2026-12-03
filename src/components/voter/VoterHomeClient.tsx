@@ -166,7 +166,7 @@ export function VoterHomeClient() {
           <div className="editorial-shell flex min-h-[4.25rem] items-center justify-between gap-2">
             <Link href="/" className="flex min-w-0 items-center gap-2.5 font-semibold">
               <RunwayMark />
-              <span className="truncate text-sm leading-tight sm:text-base">{data.event.eventName}</span>
+              <span className="line-clamp-2 text-sm leading-tight [overflow-wrap:anywhere] sm:text-base">{data.event.eventName}</span>
             </Link>
             <div className="flex shrink-0 items-center gap-2">
               <ButtonLink href="/login" variant="ghost" size="sm">Masuk</ButtonLink>
@@ -179,7 +179,7 @@ export function VoterHomeClient() {
       )}
 
       <main className="editorial-shell pb-14 pt-4 sm:pt-7">
-        <header className="runway-hero px-6 pb-7 pt-28 sm:px-11 sm:pb-11 lg:px-16 lg:pb-14">
+        <header className="runway-hero animate-fade-up px-6 pb-7 pt-28 sm:px-11 sm:pb-11 lg:px-16 lg:pb-14">
           <div className="min-w-0">
             <p className="editorial-label mb-4 flex items-center gap-2.5 text-gold">
               <span className="h-px w-5 bg-current" aria-hidden="true" /> Voting Penonton
@@ -196,7 +196,7 @@ export function VoterHomeClient() {
           </div>
         </header>
 
-        <div className="mt-4 grid gap-2.5 sm:mt-5 md:grid-cols-[1fr_1fr]">
+        <div className="animate-fade-up mt-4 grid gap-2.5 sm:mt-5 md:grid-cols-[1fr_1fr]" style={{ animationDelay: "80ms" }}>
           <div role="status" className={`flex min-w-0 items-start gap-3 rounded-xl border p-3.5 sm:p-4 ${data.event.votingOpen ? "border-success/20 bg-success-soft text-success" : "border-danger/20 bg-danger-soft text-danger"}`}>
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface">
               <SessionIcon className="size-4" strokeWidth={1.75} />
@@ -282,8 +282,14 @@ export function VoterHomeClient() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-              {[...filteredParticipants].sort((a, b) => Number(b.isOnStage) - Number(a.isOnStage)).map((participant) => (
-                <ParticipantCard key={participant.id} participant={participant} href={participantHref(participant.id)} />
+              {[...filteredParticipants].sort((a, b) => Number(b.isOnStage) - Number(a.isOnStage)).map((participant, idx) => (
+                <div
+                  key={participant.id}
+                  className="animate-fade-up min-w-0"
+                  style={{ animationDelay: `${Math.min(idx, 11) * 40}ms` }}
+                >
+                  <ParticipantCard participant={participant} href={participantHref(participant.id)} />
+                </div>
               ))}
             </div>
           )}

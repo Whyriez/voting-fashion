@@ -171,21 +171,32 @@ export function LeaderboardClient() {
           </span>
           <div>
             <h2 className="section-title">Panggung pengumuman</h2>
-            <p className="mt-1 max-w-[42ch] text-xs leading-relaxed text-muted sm:text-sm">Tayangkan podium kepada peserta dengan countdown atau langsung buka hasil.</p>
+            <p className="mt-1 max-w-[46ch] text-xs leading-relaxed text-muted sm:text-sm">
+              Kendalikan detik countdown dan reveal dari Kontrol Panggung, sementara URL Layar
+              Tampilan tetap bersih untuk proyektor.
+            </p>
           </div>
         </div>
-        <Link
-          href="/operator/leaderboard/present"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-action px-4 text-sm font-bold text-white hover:bg-[var(--action-primary-hover)] sm:w-auto"
-        >
-          Buka mode panggung <ArrowUpRight className="size-4" />
-        </Link>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <Link
+            href="/operator/leaderboard/control"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-action px-4 text-sm font-bold text-white hover:bg-[var(--action-primary-hover)]"
+          >
+            Buka Kontrol Panggung
+          </Link>
+          <Link
+            href="/operator/leaderboard/present"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-hairline bg-surface px-4 text-sm font-semibold text-ink hover:bg-surface/80"
+          >
+            Buka Layar Tampilan <ArrowUpRight className="size-4" />
+          </Link>
+        </div>
       </section>
 
       {/* 4 KPI Cards */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="animate-fade-up grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card className="p-4">
           <div className="flex items-center justify-between text-[var(--text-secondary)]">
             <span className="text-xs font-medium">Peserta Aktif</span>
@@ -237,7 +248,7 @@ export function LeaderboardClient() {
             return (
               <Card
                 key={item.participantId}
-                className={`p-4 sm:p-5 ${
+                className={`card-interactive p-4 sm:p-5 ${
                   isFirst
                     ? "border-[var(--accent-gold)] bg-[var(--accent-gold-soft)]/50"
                     : "bg-[var(--bg-surface)]"

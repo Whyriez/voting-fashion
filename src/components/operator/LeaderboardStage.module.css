@@ -3,13 +3,14 @@
   --stage-accent: var(--action-primary);
   --stage-muted: var(--text-secondary);
   --stage-line: #c6cdbd;
+  position: relative;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  gap: clamp(.65rem, 1.8vw, 1.25rem);
-  padding: clamp(.65rem, 2vw, 1.85rem);
+  padding: clamp(.45rem, 1.2vw, 1rem);
   background: var(--bg-canvas);
   color: var(--stage-ink);
+  user-select: none;
 }
 
 .stage:fullscreen {
@@ -26,75 +27,48 @@
   outline: none;
 }
 
-.topbar, .footer {
-  width: min(100%, 94rem);
-  margin-inline: auto;
-}
-
-.topbar, .showControls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-}
-
-.control, .primary {
+.fullscreenCorner {
+  position: fixed;
+  top: clamp(.85rem, 1.8vw, 1.4rem);
+  right: clamp(.85rem, 1.8vw, 1.4rem);
+  z-index: 30;
   display: inline-flex;
-  min-height: 2.75rem;
   align-items: center;
   justify-content: center;
-  gap: .5rem;
-  padding: .55rem .78rem;
+  width: 2.4rem;
+  height: 2.4rem;
   border: 1px solid var(--stage-line);
   border-radius: .65rem;
+  background: rgba(255, 250, 240, .82);
   color: var(--stage-ink);
-  font-size: .78rem;
-  font-weight: 650;
-  line-height: 1.25;
-  text-align: center;
-  transition: background-color .2s, border-color .2s, color .2s;
+  opacity: 0;
+  transition: opacity .2s ease, background-color .2s ease, border-color .2s ease;
+  backdrop-filter: blur(6px);
 }
 
-.control:hover {
+.fullscreenCorner:hover,
+.fullscreenCorner:focus-visible {
+  opacity: .92;
   border-color: var(--stage-accent);
-  background-color: var(--runway-sage);
+  background: var(--runway-sage);
 }
 
-.primary {
-  min-height: 3rem;
-  padding-inline: 1.1rem;
-  border-color: var(--stage-accent);
-  background: var(--stage-accent);
-  color: white;
-  font-size: .875rem;
-  white-space: nowrap;
-}
-
-.primary:hover:not(:disabled) {
-  background: var(--action-primary-hover);
-}
-
-.primary:disabled {
-  opacity: .65;
-}
-
-.control svg, .primary svg {
-  flex-shrink: 0;
+.stage:fullscreen .fullscreenCorner {
+  display: none;
 }
 
 .screen {
   position: relative;
   isolation: isolate;
   display: grid;
-  width: min(100%, 94rem);
-  min-height: min(39rem, 70dvh);
-  flex: 1 0 auto;
+  width: 100%;
+  min-height: calc(100dvh - 2 * clamp(.45rem, 1.2vw, 1rem));
+  flex: 1 1 auto;
   place-items: center;
   overflow: hidden;
-  margin-inline: auto;
-  padding: clamp(1.15rem, 4vw, 3.5rem);
+  padding: clamp(1.25rem, 4vw, 3.5rem);
   border: 1px solid var(--stage-line);
-  border-radius: clamp(.85rem, 1.8vw, 1.6rem);
+  border-radius: clamp(.85rem, 1.8vw, 1.5rem);
   text-align: center;
   background: radial-gradient(ellipse at 50% 16%, #fffaf0, #e6eadb 90%);
 }
@@ -116,8 +90,9 @@
   opacity: .34;
 }
 
-.stage[data-phase="reveal"] .screen, .screen[data-wide="true"] {
-  padding-block: clamp(1.35rem, 3vh, 2.25rem);
+.stage[data-phase="reveal"] .screen,
+.screen[data-wide="true"] {
+  padding-block: clamp(1.35rem, 3vh, 2.5rem);
 }
 
 .screen::after {
@@ -132,7 +107,7 @@
 
 .screenContent {
   display: grid;
-  width: 100%;
+  width: min(100%, 88rem);
   justify-items: center;
   gap: clamp(.7rem, 1.8vw, 1.3rem);
 }
@@ -144,25 +119,29 @@
   gap: .55rem;
   max-width: min(56ch, 100%);
   color: var(--stage-accent);
-  font-size: clamp(.63rem, 1.25vw, .86rem);
+  font-size: clamp(.68rem, 1.3vw, .92rem);
   font-weight: 700;
   letter-spacing: .13em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
-.opener h1, .reveal h1, .results h1 {
+.opener h1,
+.reveal h1,
+.results h1 {
   font-weight: 575;
   line-height: 1.02;
   letter-spacing: -.04em;
 }
 
 .opener h1 {
-  font-size: clamp(2.4rem, 8.2vw, 6.5rem);
+  font-size: clamp(2.5rem, 8.6vw, 7rem);
   animation: stage-enter .85s cubic-bezier(.2, .8, .3, 1) both;
 }
 
-.opener em, .reveal em, .results em {
+.opener em,
+.reveal em,
+.results em {
   color: var(--stage-accent);
   font-weight: 500;
 }
@@ -170,24 +149,24 @@
 .opener p {
   margin: 1rem auto 0;
   color: var(--stage-muted);
-  font-size: clamp(.8rem, 1.45vw, 1.05rem);
+  font-size: clamp(.85rem, 1.5vw, 1.15rem);
 }
 
 .label {
   color: var(--stage-muted);
-  font-size: clamp(.85rem, 1.45vw, 1.05rem);
+  font-size: clamp(.9rem, 1.55vw, 1.18rem);
   font-weight: 500;
 }
 
 .clock {
   display: grid;
-  width: clamp(11.5rem, 34vmin, 22rem);
+  width: clamp(12rem, 36vmin, 23.5rem);
   aspect-ratio: 1;
   place-items: center;
-  margin: .95rem auto 0;
+  margin: 1rem auto 0;
   border: 1px solid #90a086;
   outline: 1px solid var(--stage-line);
-  outline-offset: .44rem;
+  outline-offset: .46rem;
   border-radius: 50%;
   background: radial-gradient(circle, #fffdf7, #e2e8d7 78%);
   color: var(--stage-ink);
@@ -195,29 +174,28 @@
 
 .clock span {
   font-variant-numeric: lining-nums tabular-nums;
-  font-size: clamp(5.5rem, 17.5vmin, 11rem);
+  font-size: clamp(5.75rem, 18.5vmin, 11.5rem);
   font-weight: 600;
   letter-spacing: -.045em;
   line-height: 1;
   animation: stage-beat .85s cubic-bezier(.2, .8, .3, 1) both;
 }
 
-.reveal, .results {
+.reveal,
+.results {
   width: 100%;
-}
-
-.reveal h1, .results h1 {
-  font-size: clamp(2.45rem, 5.45vw, 5.25rem);
-}
-
-.reveal, .results {
   animation: stage-enter .74s cubic-bezier(.2, .8, .3, 1) both;
+}
+
+.reveal h1,
+.results h1 {
+  font-size: clamp(2.5rem, 5.6vw, 5.4rem);
 }
 
 .provisional {
   margin-top: .65rem;
   color: var(--stage-accent);
-  font-size: clamp(.7rem, 1.2vw, .9rem);
+  font-size: clamp(.75rem, 1.25vw, .95rem);
   font-weight: 650;
 }
 
@@ -225,15 +203,15 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: clamp(.65rem, 1.45vw, 1rem);
-  margin: clamp(.9rem, 2.5vw, 1.5rem) auto 0;
+  gap: clamp(.75rem, 1.6vw, 1.25rem);
+  margin: clamp(1rem, 2.6vw, 1.75rem) auto 0;
 }
 
 .podiumCard {
   display: grid;
-  width: min(100%, 20rem);
+  width: min(100%, 21rem);
   min-width: 0;
-  flex: 0 1 20rem;
+  flex: 0 1 21rem;
   grid-template-rows: auto 1fr;
   overflow: hidden;
   border: 1px solid var(--stage-line);
@@ -258,7 +236,7 @@
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  padding: clamp(.7rem, 1.45vw, 1.15rem);
+  padding: clamp(.75rem, 1.5vw, 1.2rem);
 }
 
 .rankMark {
@@ -267,7 +245,7 @@
   gap: .35rem;
   margin-bottom: .35rem;
   color: var(--stage-accent);
-  font-size: clamp(.62rem, 1.2vw, .8rem);
+  font-size: clamp(.65rem, 1.2vw, .84rem);
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: .095em;
@@ -275,7 +253,7 @@
 
 .podiumInfo h2 {
   font-weight: 600;
-  font-size: clamp(1.35rem, 2.45vw, 2.35rem);
+  font-size: clamp(1.35rem, 2.5vw, 2.35rem);
   line-height: 1.12;
   letter-spacing: -.025em;
 }
@@ -283,7 +261,7 @@
 .participantMeta {
   margin: .36rem 0 .6rem;
   color: var(--stage-muted);
-  font-size: clamp(.66rem, 1.1vw, .85rem);
+  font-size: clamp(.68rem, 1.1vw, .88rem);
   overflow-wrap: anywhere;
 }
 
@@ -294,32 +272,29 @@
   align-items: baseline;
   column-gap: .55rem;
   margin-top: auto;
-  padding-top: .4rem;
+  padding-top: .45rem;
   border-top: 1px solid var(--stage-line);
 }
 
 .score strong {
   color: var(--stage-accent);
-  font-size: clamp(1.1rem, 1.9vw, 1.65rem);
+  font-size: clamp(1.15rem, 1.95vw, 1.7rem);
   font-variant-numeric: tabular-nums;
 }
 
 .score span {
   color: var(--stage-muted);
-  font-size: clamp(.62rem, 1.1vw, .84rem);
-}
-
-.results > .control {
-  margin-top: 1.05rem;
+  font-size: clamp(.65rem, 1.1vw, .85rem);
 }
 
 .rankingList {
-  max-width: 48rem;
-  margin: 1rem auto 0;
-  padding-inline: clamp(.65rem, 2vw, 1.4rem);
+  max-width: 52rem;
+  margin: 1.5rem auto 0;
+  padding-inline: clamp(.75rem, 2vw, 1.5rem);
   border: 1px solid var(--stage-line);
   border-radius: .8rem;
   background: var(--bg-surface);
+  animation: stage-enter .45s cubic-bezier(.2, .8, .3, 1) both;
 }
 
 .rankingList li {
@@ -329,7 +304,7 @@
   gap: .85rem;
   padding-block: .75rem;
   text-align: left;
-  font-size: clamp(.78rem, 1.6vw, 1rem);
+  font-size: clamp(.8rem, 1.6vw, 1.05rem);
   overflow-wrap: anywhere;
 }
 
@@ -347,141 +322,48 @@
   color: var(--stage-muted);
 }
 
-.waitControls {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: .75rem;
-}
-
-.options {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  gap: .35rem;
-}
-
-.options legend {
-  display: inline-flex;
-  align-items: center;
-  gap: .35rem;
-  margin-bottom: .4rem;
-  color: var(--stage-muted);
-  font-size: .75rem;
-  font-weight: 650;
-}
-
-.options label {
-  position: relative;
-  cursor: pointer;
-}
-
-.options input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: inherit;
-}
-
-.options span {
-  display: flex;
-  min-height: 2.75rem;
-  height: 100%;
-  align-items: center;
-  padding: .45rem .65rem;
-  border: 1px solid var(--stage-line);
-  border-radius: .6rem;
-  color: var(--stage-muted);
-  font-size: .75rem;
-  font-weight: 650;
-  white-space: nowrap;
-}
-
-.options input:checked + span {
-  border-color: var(--stage-accent);
-  background: var(--runway-sage);
-  color: var(--stage-ink);
-}
-
-.options input:focus-visible + span {
-  outline: 2px solid var(--stage-accent);
-  outline-offset: 2px;
-}
-
-.feedback {
-  margin: 0 0 .65rem;
-  padding: .6rem .75rem;
-  border: 1px solid #bc5a4f66;
-  border-radius: .6rem;
-  background: var(--status-danger-soft);
-  color: var(--status-danger);
-  font-size: .82rem;
-}
-
 @media (min-width: 640px) {
   .podiumCard {
-    flex-basis: min(31%, 20rem);
+    flex-basis: min(31%, 21rem);
   }
 
   .reveal .podiumCard:only-child {
-    flex-basis: min(90%, 24rem);
+    flex-basis: min(90%, 25rem);
   }
 }
 
 @media (min-width: 640px) and (max-height: 820px) {
-  .stage {
-    gap: .75rem;
-    padding-block: .8rem;
+  .stage[data-phase="reveal"] .screen,
+  .screen[data-wide="true"] {
+    padding-block: 1.15rem;
   }
 
-  .stage[data-phase="reveal"] .screen, .screen[data-wide="true"] {
-    padding-block: 1rem;
-  }
-
-  .reveal h1, .results h1 {
-    font-size: clamp(2.45rem, 7.4vh, 4.25rem);
+  .reveal h1,
+  .results h1 {
+    font-size: clamp(2.45rem, 7.6vh, 4.4rem);
   }
 
   .portrait {
-    max-height: 17vh;
+    max-height: 19vh;
   }
 
   .podiumInfo {
-    padding-block: .75rem;
+    padding-block: .8rem;
   }
 
   .podiumInfo h2 {
-    font-size: clamp(1.35rem, 3.85vh, 2.15rem);
+    font-size: clamp(1.35rem, 3.9vh, 2.2rem);
   }
 }
 
 @media (max-width: 639px) {
-  .waitControls {
-    align-items: stretch;
-    flex-direction: column;
-    gap: .65rem;
-  }
-
-  .options {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.85fr);
-  }
-
-  .options span {
-    justify-content: center;
-    padding-inline: .28rem;
-    text-align: center;
-  }
-
   .screen[data-wide="true"] {
-    min-height: auto;
+    min-height: calc(100dvh - 1rem);
     padding-block: 1.4rem;
   }
 
   .podiumCard {
-    grid-template-columns: 4.4rem minmax(0, 1fr);
+    grid-template-columns: 4.5rem minmax(0, 1fr);
     grid-template-rows: 1fr;
   }
 
@@ -492,16 +374,13 @@
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .stage:fullscreen:not([data-phase="waiting"]) .topbar,
-  .stage:fullscreen:not([data-phase="waiting"]) .showControls {
-    opacity: 0;
-    transition: opacity .25s ease;
-  }
-
-  .stage:fullscreen .topbar:is(:hover, :focus-within),
-  .stage:fullscreen .showControls:is(:hover, :focus-within) {
-    opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  .opener h1,
+  .clock span,
+  .reveal,
+  .results,
+  .rankingList {
+    animation: none;
   }
 }
 

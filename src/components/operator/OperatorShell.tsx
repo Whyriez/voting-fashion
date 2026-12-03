@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Trophy,
+  MonitorPlay,
   Users,
   SlidersHorizontal,
   Building2,
@@ -14,8 +15,9 @@ import {
   Menu,
   X,
   ExternalLink,
+  Lock,
+  ChevronRight,
 } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { RunwayMark } from "@/components/ui/RunwayMark";
 
@@ -30,8 +32,14 @@ interface OperatorShellProps {
   children: React.ReactNode;
 }
 
-const navItems = [
-  { href: "/operator/leaderboard", label: "Peringkat", icon: Trophy },
+const navItems: Array<{
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  exact?: boolean;
+}> = [
+  { href: "/operator/leaderboard", label: "Peringkat", icon: Trophy, exact: true },
+  { href: "/operator/leaderboard/control", label: "Kontrol Panggung", icon: MonitorPlay },
   { href: "/operator/participants", label: "Peserta", icon: Users },
   { href: "/operator/criteria", label: "Aspek Penilaian", icon: SlidersHorizontal },
   { href: "/operator/satker", label: "Satuan Kerja", icon: Building2 },
@@ -87,6 +95,11 @@ export function OperatorShell({
     }
   }
 
+  const currentNavItem = navItems.find((item) =>
+    item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`)
+  );
+  const currentPageLabel = currentNavItem?.label ?? "Dashboard Operator";
+
   const sidebarContent = (
     <div className="flex min-h-0 flex-1 flex-col justify-between gap-6 overflow-y-auto p-4">
       <div className="space-y-5">
@@ -103,7 +116,9 @@ export function OperatorShell({
         <nav className="space-y-1" aria-label="Navigasi Operator">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const active = item.exact
+              ? pathname === item.href
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
@@ -188,37 +203,63 @@ export function OperatorShell({
       {/* Main Content */}
       <div className="flex min-h-screen flex-col lg:pl-60">
         <header className="sticky top-0 z-20 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 backdrop-blur-sm">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-            <div className="flex items-center gap-3">
+          <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2.5 px-4 sm:h-16 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => mobileMenu.current?.showModal()}
                 aria-label="Buka menu navigasi"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] lg:hidden"
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-hairline bg-canvas/80 text-ink transition-colors hover:bg-subtle lg:hidden"
               >
                 <Menu className="h-4 w-4" />
               </button>
-              <Link
-                href="/operator/settings"
-                className="inline-flex items-center gap-2"
-                title="Kelola status voting di Pengaturan"
-              >
-                <Badge variant={votingOpen ? "success" : "danger"}>
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      votingOpen ? "bg-[var(--status-success)]" : "bg-[var(--status-danger)]"
-                    }`}
-                  />
-                  {votingOpen ? "VOTING DIBUKA" : "VOTING DITUTUP"}
-                </Badge>
-              </Link>
+              <span className="block truncate text-sm font-bold tracking-tight text-ink lg:hidden">
+                {currentPageLabel}
+              </span>
+              <span className="hidden text-xs font-semibold uppercase tracking-[0.12em] text-muted lg:inline">
+                {currentPageLabel}
+              </span>
             </div>
 
-            <div className="flex items-center gap-2">
-              <ButtonLink href="/operator/settings" variant="secondary" size="sm" aria-label="Pengaturan sesi">
-                <Settings className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Pengaturan Sesi</span>
-              </ButtonLink>
+            <div className="flex shrink-0 items-center gap-2">
+              <Link
+                href="/operator/settings"
+                aria-label={votingOpen ? "Voting Dibuka — Kelola status voting di Pengaturan Sesi" : "Voting Ditutup — Kelola status voting di Pengaturan Sesi"}
+                title="Kelola status voting di Pengaturan Sesi"
+                className={
+                  votingOpen
+                    ? "inline-flex h-9 items-center gap-2 rounded-full border border-[var(--status-success)]/25 bg-[var(--status-success-soft)] pl-1.5 pr-2.5 text-xs font-semibold text-[var(--status-success)] shadow-[0_1px_2px_rgba(31,110,74,0.08)] transition-colors hover:border-[var(--status-success)]/45"
+                    : "inline-flex h-9 items-center gap-2 rounded-full border border-hairline bg-canvas/90 pl-1.5 pr-2.5 text-xs font-semibold text-ink shadow-[0_1px_2px_rgba(37,49,38,0.04)] transition-colors hover:border-action/35 hover:bg-subtle/70"
+                }
+              >
+                {votingOpen ? (
+                  <>
+                    <span className="relative grid size-6 shrink-0 place-items-center rounded-full bg-[var(--status-success)]/15">
+                      <span className="absolute inline-flex size-2.5 animate-ping rounded-full bg-[var(--status-success)]/50" />
+                      <span className="relative inline-flex size-2 rounded-full bg-[var(--status-success)]" />
+                    </span>
+                    <span className="whitespace-nowrap">Voting Dibuka</span>
+                    <ChevronRight className="size-3.5 opacity-70" aria-hidden="true" />
+                  </>
+                ) : (
+                  <>
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[var(--status-danger-soft)] text-[var(--status-danger)]">
+                      <Lock className="size-3" strokeWidth={2.25} aria-hidden="true" />
+                    </span>
+                    <span className="whitespace-nowrap">Voting Ditutup</span>
+                    <ChevronRight className="size-3.5 text-muted opacity-70" aria-hidden="true" />
+                  </>
+                )}
+              </Link>
+
+              <span className="hidden h-5 w-px bg-hairline md:block" aria-hidden="true" />
+
+              <div className="hidden md:block">
+                <ButtonLink href="/operator/settings" variant="secondary" size="sm" aria-label="Pengaturan sesi">
+                  <Settings className="h-3.5 w-3.5" />
+                  <span>Pengaturan Sesi</span>
+                </ButtonLink>
+              </div>
               <div className="hidden sm:block">
                 <Button variant="ghost" size="sm" onClick={handleLogout} loading={loggingOut}>
                   <LogOut className="h-3.5 w-3.5" />

@@ -120,7 +120,7 @@ export function WalletBar({
 
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
           <div
-            className={`h-full rounded-full transition-all duration-300 ${
+            className={`h-full rounded-full transition-all duration-500 ease-out ${
               isEmpty ? "bg-amber-500" : "bg-[var(--accent-gold)]"
             }`}
             style={{ width: `${pct}%` }}

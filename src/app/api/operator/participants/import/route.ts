@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireOperator, unauthorizedResponse } from "@/lib/auth";
 import { parseCsvText } from "@/lib/csv";
+import { parseParticipantsExcelBuffer } from "@/lib/excel";
 import { prisma } from "@/lib/prisma";
 import { participantCreateSchema } from "@/lib/validators";
 
-const MAX_CSV_BYTES = 2 * 1024 * 1024; // 2MB
+const MAX_IMPORT_BYTES = 4 * 1024 * 1024; // 4MB
 
 type HeaderKey =
   | "orderNo"
@@ -60,6 +61,16 @@ function parseBooleanCell(raw: string | undefined): boolean | null {
   return null;
 }
 
+function isZipMagicHeader(buffer: Buffer): boolean {
+  return (
+    buffer.length >= 4 &&
+    buffer[0] === 0x50 &&
+    buffer[1] === 0x4b &&
+    buffer[2] === 0x03 &&
+    buffer[3] === 0x04
+  );
+}
+
 export async function POST(request: NextRequest) {
   const operator = await requireOperator();
   if (!operator) return unauthorizedResponse();
@@ -72,41 +83,47 @@ export async function POST(request: NextRequest) {
 
     if (!file || !(file instanceof File)) {
       return NextResponse.json(
-        { error: "File CSV tidak ditemukan." },
+        { error: "File Excel (.xlsx) atau CSV tidak ditemukan." },
         { status: 400 }
       );
     }
 
-    if (file.size <= 0 || file.size > MAX_CSV_BYTES) {
+    if (file.size <= 0 || file.size > MAX_IMPORT_BYTES) {
       return NextResponse.json(
-        { error: "Ukuran file CSV maksimal 2 MB dan tidak boleh kosong." },
+        { error: "Ukuran file maksimal 4 MB dan tidak boleh kosong." },
         { status: 400 }
       );
     }
 
     const lowerName = file.name.toLowerCase();
-    const allowedMime =
-      file.type === "" ||
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const isExcel =
+      lowerName.endsWith(".xlsx") ||
+      file.type ===
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
+      isZipMagicHeader(buffer);
+    const isCsv =
+      lowerName.endsWith(".csv") ||
       file.type === "text/csv" ||
       file.type === "application/csv" ||
-      file.type === "application/vnd.ms-excel" ||
       file.type === "text/plain";
 
-    if (!lowerName.endsWith(".csv") && !allowedMime) {
+    if (!isExcel && !isCsv) {
       return NextResponse.json(
-        { error: "Format file harus berupa CSV (.csv)." },
+        { error: "Format file harus berupa Excel (.xlsx) atau CSV (.csv)." },
         { status: 400 }
       );
     }
 
-    const text = await file.text();
-    const rows = parseCsvText(text);
+    const rows = isExcel
+      ? await parseParticipantsExcelBuffer(buffer)
+      : parseCsvText(buffer.toString("utf8"));
 
     if (rows.length < 2) {
       return NextResponse.json(
         {
           error:
-            "File CSV harus memiliki baris header dan minimal 1 baris data peserta.",
+            "File harus memiliki baris header dan minimal 1 baris data peserta.",
         },
         { status: 400 }
       );
@@ -126,7 +143,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            'Header CSV wajib memiliki kolom "No Urut" dan "Nama Peserta". Unduh template CSV untuk format yang sesuai.',
+            'Header tabel wajib memiliki kolom "No Urut" dan "Nama Peserta". Unduh template Excel (.xlsx) untuk format yang sesuai.',
         },
         { status: 400 }
       );
@@ -190,7 +207,7 @@ export async function POST(request: NextRequest) {
       if (seenOrderNos.has(parsed.data.orderNo)) {
         rowErrors.push({
           row: rowNumber,
-          message: `Nomor urut #${parsed.data.orderNo} duplikat di dalam file CSV.`,
+          message: `Nomor urut #${parsed.data.orderNo} duplikat di dalam file.`,
         });
         continue;
       }
@@ -278,7 +295,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Import participants error:", error);
     return NextResponse.json(
-      { error: "Gagal mengimpor file CSV peserta." },
+      { error: "Gagal mengimpor file peserta. Pastikan file .xlsx tidak rusak." },
       { status: 500 }
     );
   }

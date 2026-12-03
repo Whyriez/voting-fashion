@@ -3,9 +3,10 @@ import { LeaderboardStage } from "@/components/operator/LeaderboardStage";
 import { requireOperatorOrRedirect } from "@/lib/auth";
 import { DEFAULT_EVENT_NAME, resolveEventName } from "@/lib/event-brand.mjs";
 import { prisma } from "@/lib/prisma";
+import { getStageState } from "@/lib/stage-store";
 
 export const metadata: Metadata = {
-  title: `Panggung Pengumuman | ${DEFAULT_EVENT_NAME}`,
+  title: `Layar Panggung | ${DEFAULT_EVENT_NAME}`,
   robots: { index: false, follow: false },
 };
 
@@ -18,5 +19,15 @@ export default async function LeaderboardStagePage() {
     select: { eventName: true },
   });
 
-  return <LeaderboardStage eventName={resolveEventName(event?.eventName)} />;
+  const initialState = {
+    ...getStageState(),
+    serverNow: Date.now(),
+  };
+
+  return (
+    <LeaderboardStage
+      eventName={resolveEventName(event?.eventName)}
+      initialState={initialState}
+    />
+  );
 }

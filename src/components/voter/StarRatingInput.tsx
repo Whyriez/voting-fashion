@@ -83,14 +83,14 @@ export function StarRatingInput({
                 className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
               />
               <span
-                className={`grid min-h-[46px] place-items-center rounded-xl border transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold ${
+                className={`grid min-h-[46px] place-items-center rounded-xl border transition-all duration-200 active:scale-95 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold ${
                   exceedsBudget
                     ? "border-hairline bg-subtle/60 text-muted/45"
                     : isSelected
-                      ? "border-action bg-action text-[var(--runway-gold)]"
+                      ? "animate-point-pop border-action bg-action text-[var(--runway-gold)] shadow-xs"
                       : isFilled
                         ? "border-gold/45 bg-gold-soft text-gold"
-                        : "border-hairline bg-canvas text-gold peer-hover:border-gold/60"
+                        : "border-hairline bg-canvas text-gold peer-hover:scale-[1.03] peer-hover:border-gold/60"
                 }`}
               >
                 <Star

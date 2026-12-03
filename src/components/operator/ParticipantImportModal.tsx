@@ -66,7 +66,7 @@ export function ParticipantImportModal({
       const json = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setError(json.error || "Gagal mengimpor file CSV.");
+        setError(json.error || "Gagal mengimpor file.");
         if (Array.isArray(json.rowErrors)) {
           setRowErrors(json.rowErrors);
         }
@@ -77,7 +77,7 @@ export function ParticipantImportModal({
       resetState();
       onClose();
     } catch {
-      setError("Koneksi bermasalah saat mengimpor CSV.");
+      setError("Koneksi bermasalah saat mengimpor file.");
     } finally {
       setUploading(false);
     }
@@ -87,16 +87,16 @@ export function ParticipantImportModal({
     <Modal
       open={open}
       onClose={handleClose}
-      title="Import Peserta dari CSV"
-      subtitle="Unggah daftar peserta sekaligus dari Excel/Google Sheets tanpa perlu mengisi satu per satu."
+      title="Import Peserta dari Excel"
+      subtitle="Unggah file Excel (.xlsx) yang rapi tanpa perlu mengisi satu per satu atau memusingkan format CSV."
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3.5">
           <p className="text-xs font-semibold text-[var(--text-primary)]">
-            1. Gunakan Template CSV
+            1. Unduh &amp; Isi Template Excel (.xlsx)
           </p>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Mendukung pemisah koma (<code>,</code>) maupun titik koma (<code>;</code>) dari Microsoft Excel Indonesia.
+            Kolom sudah rapi lengkap dengan dropdown <strong>Ya / Tidak</strong> di Microsoft Excel &amp; Google Sheets.
           </p>
           <Button
             type="button"
@@ -108,34 +108,34 @@ export function ParticipantImportModal({
             }}
           >
             <Download className="h-3.5 w-3.5" />
-            Unduh Template CSV
+            Unduh Template Excel (.xlsx)
           </Button>
         </div>
 
         <div className="space-y-1.5">
           <label
-            htmlFor="csv-file-input"
+            htmlFor="excel-file-input"
             className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
           >
-            2. Pilih File CSV (Maks 2 MB)
+            2. Pilih File Excel (.xlsx)
           </label>
           <label
-            htmlFor="csv-file-input"
+            htmlFor="excel-file-input"
             className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 text-sm transition-colors hover:border-[var(--accent-gold)]"
           >
             <span className="flex items-center gap-2 truncate text-[var(--text-primary)]">
               <FileSpreadsheet className="h-4 w-4 shrink-0 text-[var(--accent-gold)]" />
               <span className="truncate">
-                {file ? file.name : "Klik untuk memilih file .csv"}
+                {file ? file.name : "Klik untuk memilih file .xlsx (atau .csv)"}
               </span>
             </span>
             <span className="shrink-0 text-xs font-medium text-[var(--accent-gold)]">
               Pilih File
             </span>
             <input
-              id="csv-file-input"
+              id="excel-file-input"
               type="file"
-              accept=".csv,text/csv"
+              accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
               onChange={(e) => {
                 setFile(e.target.files?.[0] ?? null);
                 setError(null);

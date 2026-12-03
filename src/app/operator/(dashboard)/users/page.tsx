@@ -8,7 +8,7 @@ import {
   Trash2,
   Copy,
   Check,
-  Sparkles,
+  Dices,
   Users,
   UserCheck,
   Clock,
@@ -401,7 +401,7 @@ export default function OperatorUsersPage() {
                 size="sm"
                 onClick={() => setNewPassword(generateReadablePassword())}
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <Dices className="h-3.5 w-3.5" />
                 Generate Acak
               </Button>
               <Button

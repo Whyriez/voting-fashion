@@ -1,37 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import {
-  ArrowLeft, ArrowDown, ChevronRight, Expand, LoaderCircle, Minimize,
-  Play, RotateCcw, Sparkle, Timer, Trophy,
-} from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Expand, Minimize, Trophy } from "lucide-react";
 import { ParticipantAvatar } from "@/components/voter/ParticipantAvatar";
-import type { LeaderboardPayload } from "@/lib/leaderboard-data";
 import type { ParticipantRanking } from "@/lib/scoring";
+import {
+  resolveEffectiveStage,
+  STAGE_CHANNEL_NAME,
+  type StageStateResponse,
+} from "@/lib/stage-types";
 import styles from "./LeaderboardStage.module.css";
 
-const countdownOptions = [
-  { seconds: 5, label: "5 detik" },
-  { seconds: 10, label: "10 detik" },
-  { seconds: 15, label: "15 detik" },
-  { seconds: 0, label: "Tanpa countdown" },
-];
-const revealDuration = 2600;
-const scoreFormat = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-type Show = {
-  rankings: ParticipantRanking[];
-  podium: ParticipantRanking[];
-  revealRanks: number[];
-  votingOpen: boolean;
-};
-
-type Phase =
-  | { name: "waiting" }
-  | { name: "countdown"; show: Show; endsAt: number }
-  | { name: "reveal"; show: Show; index: number }
-  | { name: "results"; show: Show };
+const POLL_INTERVAL_MS = 900;
+const scoreFormat = new Intl.NumberFormat("id-ID", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 function StageCard({ participant }: { participant: ParticipantRanking }) {
   return (
@@ -47,7 +31,8 @@ function StageCard({ participant }: { participant: ParticipantRanking }) {
       <div className={styles.podiumInfo}>
         <p className={styles.rankMark}>
           {participant.rank === 1 && <Trophy className="size-4" aria-hidden="true" />}
-          Peringkat {participant.rank}{participant.isTied && " • Seri"}
+          Peringkat {participant.rank}
+          {participant.isTied && " • Seri"}
         </p>
         <h2 className="font-editorial">{participant.name}</h2>
         <p className={styles.participantMeta}>
@@ -63,17 +48,49 @@ function StageCard({ participant }: { participant: ParticipantRanking }) {
   );
 }
 
-export function LeaderboardStage({ eventName }: { eventName: string }) {
+export function LeaderboardStage({
+  eventName,
+  initialState,
+}: {
+  eventName: string;
+  initialState: StageStateResponse;
+}) {
   const stageRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [seconds, setSeconds] = useState(10);
-  const [phase, setPhase] = useState<Phase>({ name: "waiting" });
-  const [remaining, setRemaining] = useState(10);
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [fullscreenMessage, setFullscreenMessage] = useState<string | null>(null);
+  const rankingSectionRef = useRef<HTMLElement>(null);
+  const offsetRef = useRef<number>(initialState.serverNow - Date.now());
+  const latestVersionRef = useRef<number>(initialState.version);
+  const latestUpdatedAtRef = useRef<string>(initialState.updatedAt);
+
+  const [stageState, setStageState] = useState<StageStateResponse>(initialState);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now() + offsetRef.current);
   const [fullscreen, setFullscreen] = useState(false);
-  const [allRanks, setAllRanks] = useState(false);
+
+  const applyIncomingState = useCallback((incoming: StageStateResponse) => {
+    offsetRef.current = incoming.serverNow - Date.now();
+    setNowMs(Date.now() + offsetRef.current);
+
+    if (
+      incoming.version !== latestVersionRef.current ||
+      incoming.updatedAt !== latestUpdatedAtRef.current
+    ) {
+      latestVersionRef.current = incoming.version;
+      latestUpdatedAtRef.current = incoming.updatedAt;
+      setStageState(incoming);
+    }
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (document.fullscreenElement === stageRef.current) {
+        await document.exitFullscreen();
+      } else {
+        await stageRef.current?.requestFullscreen();
+      }
+    } catch {
+      // Ignore if browser rejects fullscreen request outside user gesture
+    }
+  }, []);
 
   useEffect(() => {
     function syncFullscreen() {
@@ -84,212 +101,236 @@ export function LeaderboardStage({ eventName }: { eventName: string }) {
   }, []);
 
   useEffect(() => {
-    if (phase.name === "countdown") {
-      function tick(endsAt: number, show: Show) {
-        const left = Math.max(0, Math.ceil((endsAt - performance.now()) / 1000));
-        setRemaining(left);
-        if (left === 0) setPhase({ name: "reveal", show, index: 0 });
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
       }
-      const timer = window.setInterval(() => tick(phase.endsAt, phase.show), 80);
-      return () => window.clearInterval(timer);
+      if (event.key === "f" || event.key === "F") {
+        event.preventDefault();
+        void toggleFullscreen();
+      }
     }
 
-    if (phase.name === "reveal") {
-      const timer = window.setTimeout(() => {
-        setPhase(phase.index + 1 < phase.show.revealRanks.length
-          ? { ...phase, index: phase.index + 1 }
-          : { name: "results", show: phase.show });
-      }, revealDuration);
-      return () => window.clearTimeout(timer);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [toggleFullscreen]);
+
+  // Listen to same-browser control panel broadcasts for instant 0ms updates
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel(STAGE_CHANNEL_NAME);
+    channel.onmessage = (event: MessageEvent<StageStateResponse>) => {
+      if (event.data && typeof event.data.version === "number") {
+        if (event.data.version >= latestVersionRef.current) {
+          applyIncomingState(event.data);
+        }
+      }
+    };
+    return () => channel.close();
+  }, [applyIncomingState]);
+
+  // Poll server stage state so separate devices/browsers stay synchronized
+  useEffect(() => {
+    let active = true;
+
+    async function syncFromServer() {
+      try {
+        const response = await fetch("/api/operator/stage", {
+          cache: "no-store",
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!active || !response.ok) return;
+        const data = (await response.json()) as StageStateResponse;
+        if (active && typeof data.version === "number") {
+          applyIncomingState(data);
+        }
+      } catch {
+        // Keep last valid state cleanly on transient network hiccup
+      }
     }
-  }, [phase]);
+
+    const pollTimer = window.setInterval(syncFromServer, POLL_INTERVAL_MS);
+    return () => {
+      active = false;
+      window.clearInterval(pollTimer);
+    };
+  }, [applyIncomingState]);
+
+  const resolved = resolveEffectiveStage(stageState, nowMs);
+  const isTimedPhase =
+    resolved.effectivePhase === "countdown" || resolved.effectivePhase === "reveal";
+
+  // Smooth tick loop during countdown & reveal phases
+  useEffect(() => {
+    if (!isTimedPhase) return;
+    const tickTimer = window.setInterval(() => {
+      setNowMs(Date.now() + offsetRef.current);
+    }, 80);
+    return () => window.clearInterval(tickTimer);
+  }, [isTimedPhase]);
 
   useEffect(() => {
-    if (phase.name !== "waiting") headingRef.current?.focus({ preventScroll: true });
-  }, [phase]);
-
-  async function start() {
-    setLoading(true);
-    setMessage(null);
-
-    try {
-      const response = await fetch("/api/operator/leaderboard", {
-        cache: "no-store",
-        signal: AbortSignal.timeout(15_000),
-      });
-      if (response.status === 401) {
-        setMessage("Sesi operator berakhir. Masuk kembali untuk membuka hasil.");
-        return;
-      }
-      if (!response.ok) throw new Error("Gagal memuat hasil.");
-
-      const data: LeaderboardPayload = await response.json();
-      const rankings = data.rankings.filter((participant) => participant.hasVotes);
-      if (rankings.length === 0) {
-        setMessage("Belum ada poin masuk. Peringkat bisa ditampilkan setelah peserta mendapat poin.");
-        return;
-      }
-
-      const podium = rankings.filter((participant) => participant.rank <= 3);
-      const revealRanks = Array.from(new Set(podium.map((participant) => participant.rank))).reverse();
-      const show: Show = { rankings, podium, revealRanks, votingOpen: data.summary.votingOpen };
-
-      if (seconds === 0) {
-        setPhase({ name: "results", show });
-      } else {
-        setRemaining(seconds);
-        setPhase({ name: "countdown", show, endsAt: performance.now() + seconds * 1000 });
-      }
-    } catch {
-      setMessage("Hasil gagal dimuat. Periksa koneksi dan coba lagi.");
-    } finally {
-      setLoading(false);
+    if (resolved.effectivePhase !== "waiting") {
+      headingRef.current?.focus({ preventScroll: true });
     }
-  }
+  }, [resolved.effectivePhase, resolved.activeRank]);
 
-  function reset() {
-    setPhase({ name: "waiting" });
-    setAllRanks(false);
-    setMessage(null);
-    stageRef.current?.scrollTo({ top: 0 });
-  }
-
-  async function toggleFullscreen() {
-    setFullscreenMessage(null);
-    try {
-      if (document.fullscreenElement === stageRef.current) {
-        await document.exitFullscreen();
-      } else {
-        await stageRef.current?.requestFullscreen();
-      }
-    } catch {
-      setFullscreenMessage("Layar penuh tidak tersedia di browser ini.");
+  // Scroll smoothly to full rankings list when operator toggles it on, or back to top when hidden/reset
+  useEffect(() => {
+    if (resolved.effectivePhase === "waiting") {
+      stageRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
     }
-  }
 
-  const activeRank = phase.name === "reveal" ? phase.show.revealRanks[phase.index] : null;
-  const revealsInProgress = phase.name === "countdown" || phase.name === "reveal";
+    if (resolved.effectivePhase === "results" && stageState.showAllRanks) {
+      rankingSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (resolved.effectivePhase === "results" && !stageState.showAllRanks) {
+      stageRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [resolved.effectivePhase, stageState.showAllRanks]);
+
   const FullscreenIcon = fullscreen ? Minimize : Expand;
+  const show = stageState.show;
 
   return (
-    <div ref={stageRef} className={styles.stage} data-phase={phase.name}>
-      <header className={styles.topbar}>
-        <Link href="/operator/leaderboard" className={styles.control}>
-          <ArrowLeft className="size-4" aria-hidden="true" /> <span>Kembali ke rekap</span>
-        </Link>
-        <button type="button" className={styles.control} onClick={toggleFullscreen}>
-          <FullscreenIcon className="size-4" aria-hidden="true" />
-          <span>{fullscreen ? "Keluar layar penuh" : "Layar penuh"}</span>
-        </button>
-      </header>
+    <div
+      ref={stageRef}
+      className={styles.stage}
+      data-phase={resolved.effectivePhase}
+      onDoubleClick={() => void toggleFullscreen()}
+    >
+      <button
+        type="button"
+        className={styles.fullscreenCorner}
+        onClick={(event) => {
+          event.stopPropagation();
+          void toggleFullscreen();
+        }}
+        aria-label={fullscreen ? "Keluar layar penuh (F)" : "Layar penuh (F)"}
+        title={fullscreen ? "Keluar layar penuh (F)" : "Layar penuh (F)"}
+      >
+        <FullscreenIcon className="size-4" aria-hidden="true" />
+      </button>
 
-      <main className={styles.screen} data-wide={phase.name === "results"}>
+      <main className={styles.screen} data-wide={resolved.effectivePhase === "results"}>
         <div className={styles.screenContent}>
           <p className={styles.event}>
-            <Sparkle className="size-4 shrink-0" aria-hidden="true" />
+            <img
+              src="/images/logo-bps.svg"
+              alt="Logo BPS"
+              className="size-4 shrink-0 object-contain"
+              aria-hidden="true"
+            />
             {eventName}
           </p>
 
-          {phase.name === "waiting" && (
+          {resolved.effectivePhase === "waiting" && (
             <div className={styles.opener}>
-              <h1 className="font-editorial">Panggung<br /><em>Pengumuman</em></h1>
+              <h1 className="font-editorial">
+                Panggung
+                <br />
+                <em>Pengumuman</em>
+              </h1>
               <p>Hasil akan ditampilkan saat panitia memulai pengumuman.</p>
             </div>
           )}
 
-          {phase.name === "countdown" && (
+          {resolved.effectivePhase === "countdown" && (
             <div className={styles.countdown}>
-              <h1 className={styles.label} ref={headingRef} tabIndex={-1}>Pengumuman dimulai dalam</h1>
-              <div className={styles.clock} role="timer" aria-label={`${remaining} detik`}>
-                <span key={remaining}>{remaining}</span>
-              </div>
-            </div>
-          )}
-
-          {phase.name === "reveal" && activeRank !== null && (
-            <div className={styles.reveal} key={activeRank}>
-              <h1 className="font-editorial" ref={headingRef} tabIndex={-1}>Peringkat <em>{activeRank}</em></h1>
-              {phase.show.votingOpen && <p className={styles.provisional}>Hasil sementara · Voting masih dibuka</p>}
-              <div className={styles.podium}>
-                {phase.show.podium.filter((participant) => participant.rank === activeRank).map((participant) => (
-                  <StageCard key={participant.participantId} participant={participant} />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {phase.name === "results" && (
-            <div className={styles.results}>
-              <h1 className="font-editorial" ref={headingRef} tabIndex={-1}>Hasil <em>Voting</em></h1>
-              {phase.show.votingOpen && <p className={styles.provisional}>Hasil sementara · Voting masih dibuka</p>}
-              <div className={styles.podium}>
-                {phase.show.podium.map((participant) => (
-                  <StageCard key={participant.participantId} participant={participant} />
-                ))}
-              </div>
-              <button
-                type="button"
-                className={styles.control}
-                aria-expanded={allRanks}
-                aria-controls="stage-rankings"
-                onClick={() => setAllRanks(!allRanks)}
+              <h1 className={styles.label} ref={headingRef} tabIndex={-1}>
+                Pengumuman dimulai dalam
+              </h1>
+              <div
+                className={styles.clock}
+                role="timer"
+                aria-label={`${resolved.remainingSeconds} detik`}
               >
-                {allRanks ? "Tutup daftar peringkat" : "Lihat semua peringkat"}
-                <ArrowDown className={`size-4 ${allRanks ? "rotate-180" : ""}`} aria-hidden="true" />
-              </button>
-              <section className={styles.rankingList} id="stage-rankings" hidden={!allRanks} aria-label="Semua peringkat">
-                <ul>
-                  {phase.show.rankings.map((participant) => (
-                    <li key={participant.participantId}>
-                      <strong>#{participant.rank}</strong>
-                      <span>{participant.name}{participant.isTied && <small>Seri</small>}</span>
-                      <span className="tabular-nums">{scoreFormat.format(participant.weightedTotalScore)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+                <span key={resolved.remainingSeconds}>{resolved.remainingSeconds}</span>
+              </div>
+            </div>
+          )}
+
+          {resolved.effectivePhase === "reveal" &&
+            show &&
+            resolved.activeRank !== null && (
+              <div className={styles.reveal} key={resolved.activeRank}>
+                <h1 className="font-editorial" ref={headingRef} tabIndex={-1}>
+                  Peringkat <em>{resolved.activeRank}</em>
+                </h1>
+                {show.votingOpen && (
+                  <p className={styles.provisional}>
+                    Hasil sementara · Voting masih dibuka
+                  </p>
+                )}
+                <div className={styles.podium}>
+                  {show.podium
+                    .filter((participant) => participant.rank === resolved.activeRank)
+                    .map((participant) => (
+                      <StageCard
+                        key={participant.participantId}
+                        participant={participant}
+                      />
+                    ))}
+                </div>
+              </div>
+            )}
+
+          {resolved.effectivePhase === "results" && show && (
+            <div className={styles.results}>
+              <h1 className="font-editorial" ref={headingRef} tabIndex={-1}>
+                Hasil <em>Voting</em>
+              </h1>
+              {show.votingOpen && (
+                <p className={styles.provisional}>
+                  Hasil sementara · Voting masih dibuka
+                </p>
+              )}
+              <div className={styles.podium}>
+                {show.podium.map((participant) => (
+                  <StageCard
+                    key={participant.participantId}
+                    participant={participant}
+                  />
+                ))}
+              </div>
+
+              {stageState.showAllRanks && (
+                <section
+                  ref={rankingSectionRef}
+                  className={styles.rankingList}
+                  id="stage-rankings"
+                  aria-label="Semua peringkat"
+                >
+                  <ul>
+                    {show.rankings.map((participant) => (
+                      <li key={participant.participantId}>
+                        <strong>#{participant.rank}</strong>
+                        <span>
+                          {participant.name}
+                          {participant.isTied && <small>Seri</small>}
+                        </span>
+                        <span className="tabular-nums">
+                          {scoreFormat.format(participant.weightedTotalScore)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
             </div>
           )}
         </div>
       </main>
-
-      <footer className={styles.footer}>
-        {(message || fullscreenMessage) && <p className={styles.feedback} role="alert">{message || fullscreenMessage}</p>}
-        {phase.name === "waiting" ? (
-          <div className={styles.waitControls}>
-            <fieldset className={styles.options} disabled={loading}>
-              <legend><Timer className="size-3.5" aria-hidden="true" /> Countdown</legend>
-              {countdownOptions.map((option) => (
-                <label key={option.seconds}>
-                  <input
-                    type="radio"
-                    name="countdown-duration"
-                    checked={seconds === option.seconds}
-                    onChange={() => setSeconds(option.seconds)}
-                  />
-                  <span>{option.label}</span>
-                </label>
-              ))}
-            </fieldset>
-            <button type="button" className={styles.primary} onClick={start} disabled={loading}>
-              {loading ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
-              {loading ? "Memuat hasil…" : seconds === 0 ? "Tampilkan hasil" : "Mulai countdown"}
-            </button>
-          </div>
-        ) : (
-          <div className={styles.showControls}>
-            <button type="button" className={styles.control} onClick={reset}>
-              <RotateCcw className="size-4" aria-hidden="true" />
-              {revealsInProgress ? "Batalkan" : "Ulangi pengumuman"}
-            </button>
-            {revealsInProgress && (
-              <button type="button" className={styles.control} onClick={() => setPhase({ name: "results", show: phase.show })}>
-                Tampilkan hasil <ChevronRight className="size-4" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        )}
-      </footer>
     </div>
   );
 }

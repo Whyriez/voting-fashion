@@ -1,12 +1,14 @@
-import { Sparkle } from "lucide-react";
-
 export function RunwayMark({ className = "" }: { className?: string }) {
   return (
     <span
-      className={`grid size-9 shrink-0 place-items-center rounded-lg bg-[var(--action-primary)] text-[var(--runway-gold)] ${className}`}
-      aria-hidden="true"
+      className={`inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-hairline bg-white p-1.5 shadow-2xs ${className}`}
+      aria-label="Logo BPS"
     >
-      <Sparkle className="size-[1.1rem]" strokeWidth={1.5} />
+      <img
+        src="/images/logo-bps.svg"
+        alt="Logo BPS"
+        className="h-full w-full object-contain"
+      />
     </span>
   );
 }

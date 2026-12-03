@@ -5,7 +5,7 @@ import {
   Plus,
   Pencil,
   Trash2,
-  Sparkles,
+  Radio,
   Check,
   X,
   Download,
@@ -147,7 +147,7 @@ export default function OperatorParticipantsPage() {
             }}
           >
             <Download className="h-4 w-4" />
-            Export CSV
+            Export Excel
           </Button>
 
           <Button
@@ -155,7 +155,7 @@ export default function OperatorParticipantsPage() {
             onClick={() => setImportModalOpen(true)}
           >
             <Upload className="h-4 w-4" />
-            Import CSV
+            Import Excel
           </Button>
 
           <Button
@@ -195,7 +195,7 @@ export default function OperatorParticipantsPage() {
               onClick={() => setImportModalOpen(true)}
             >
               <Upload className="h-4 w-4" />
-              Import CSV
+              Import Excel
             </Button>
             <Button
               onClick={() => {
@@ -257,7 +257,7 @@ export default function OperatorParticipantsPage() {
                         size="sm"
                         onClick={() => toggleOnStage(item)}
                       >
-                        <Sparkles className="h-3.5 w-3.5" />
+                        <Radio className="h-3.5 w-3.5" />
                         {item.isOnStage ? "Sedang Tampil" : "Tandai Tampil"}
                       </Button>
                     </td>

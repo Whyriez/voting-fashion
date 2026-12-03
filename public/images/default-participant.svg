@@ -1,23 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" fill="none">
-  <rect width="240" height="320" fill="#F3F1EC"/>
-  <rect x="14" y="14" width="212" height="292" rx="12" stroke="#E6E3DC" stroke-width="1.5"/>
-  <!-- Runway spotlight soft radial arch -->
-  <path d="M40 306 L96 74 H144 L200 306 Z" fill="#F8F2E4" opacity="0.8"/>
-  <!-- Champagne Gold editorial diamond motif -->
-  <path d="M120 34 L126 42 L120 50 L114 42 Z" fill="#B8934A"/>
-  <line x1="78" y1="42" x2="106" y2="42" stroke="#B8934A" stroke-width="1" opacity="0.6"/>
-  <line x1="134" y1="42" x2="162" y2="42" stroke="#B8934A" stroke-width="1" opacity="0.6"/>
+  <rect width="240" height="320" fill="#ECEEE2"/>
+  <rect x="14" y="14" width="212" height="292" rx="12" stroke="#DCDED0" stroke-width="1.5"/>
+  <!-- Runway spotlight arch -->
+  <path d="M40 306 L96 74 H144 L200 306 Z" fill="#F7F2E4" opacity="0.85"/>
+  <!-- BPS 3-ribbon emblem badge at top -->
+  <g transform="translate(96, 26) scale(0.4)">
+    <path d="M14 26 C40 10, 74 10, 104 28 L96 42 C72 28, 42 28, 20 42 Z" fill="#0093DD"/>
+    <path d="M12 49 C38 33, 76 33, 108 51 L100 65 C74 50, 40 50, 18 65 Z" fill="#8CC63F"/>
+    <path d="M16 72 C40 57, 74 57, 102 74 L94 87 C70 74, 42 74, 22 87 Z" fill="#F7941D"/>
+  </g>
   <!-- Minimalist editorial runway silhouette -->
-  <circle cx="120" cy="108" r="24" fill="#E6E3DC" stroke="#B8934A" stroke-width="1.5"/>
+  <circle cx="120" cy="112" r="24" fill="#F6F5ED" stroke="#36543E" stroke-width="1.5"/>
   <path
-    d="M120 140 C98 140 84 156 80 180 L64 268 C63 274 68 280 74 280 H166 C172 280 177 274 176 268 L160 180 C156 156 142 140 120 140 Z"
-    fill="#161614"
-    fill-opacity="0.12"
-    stroke="#5C5A54"
+    d="M120 144 C98 144 84 160 80 184 L64 268 C63 274 68 280 74 280 H166 C172 280 177 274 176 268 L160 184 C156 160 142 144 120 144 Z"
+    fill="#36543E"
+    fill-opacity="0.14"
+    stroke="#36543E"
     stroke-width="1.5"
     stroke-linejoin="round"
   />
-  <!-- Waistline & collar editorial line -->
-  <path d="M104 146 L120 170 L136 146" stroke="#B8934A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="88" y1="204" x2="152" y2="204" stroke="#B8934A" stroke-width="1.2" opacity="0.75"/>
+  <path d="M104 150 L120 174 L136 150" stroke="#785B2A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="88" y1="206" x2="152" y2="206" stroke="#785B2A" stroke-width="1.2" opacity="0.75"/>
 </svg>

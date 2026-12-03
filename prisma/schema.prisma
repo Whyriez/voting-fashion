@@ -18,7 +18,7 @@ model Operator {
 
 model EventSetting {
   id                  Int       @id @default(1) // Singleton row (selalu id = 1)
-  eventName           String    @default("Rona Runway")
+  eventName           String    @default("Peragaan Busana BPS")
   eventSubtitle       String    @default("Berikan penilaian Anda untuk setiap peserta")
   votingOpen          Boolean   @default(false)
   allowEditVote       Boolean   @default(true)
