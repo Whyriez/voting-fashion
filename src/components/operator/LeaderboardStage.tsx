@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Crown, Expand, Medal, Minimize, Trophy } from "lucide-react";
+import { Crown, Expand, Medal, Minimize } from "lucide-react";
 import type { ParticipantRanking } from "@/lib/scoring";
 import {
   resolveEffectiveStage,
@@ -18,27 +18,32 @@ const scoreFormat = new Intl.NumberFormat("id-ID", {
 });
 
 function RevealCard({ participant }: { participant: ParticipantRanking }) {
+  const rankTier = participant.rank <= 3 ? participant.rank : 3;
+  const RankIcon = rankTier === 1 ? Crown : Medal;
+  const metaText = [participant.category, participant.outfitTitle]
+    .filter(Boolean)
+    .join(" • ");
+
   return (
-    <article className={styles.revealCard} data-first={participant.rank === 1}>
-      <div className={styles.revealInfo}>
-        <div className={styles.revealTopRow}>
-          <p className={styles.rankMark}>
-            {participant.rank === 1 && <Trophy className="size-4" aria-hidden="true" />}
-            Peringkat {participant.rank}
-            {participant.isTied && " • Seri"}
-          </p>
-          <span className={`${styles.orderPill} tabular-nums`}>
-            No. {String(participant.orderNo).padStart(2, "0")}
-          </span>
-        </div>
-        <h2 className="font-editorial">{participant.name}</h2>
-        {participant.category && (
-          <p className={styles.participantMeta}>{participant.category}</p>
-        )}
-        <p className={styles.score}>
-          <strong>{scoreFormat.format(participant.weightedTotalScore)}</strong>
-          <span>Skor berbobot</span>
-        </p>
+    <article className={styles.revealCard} data-rank={rankTier}>
+      <div className={styles.revealMedallion} data-rank={rankTier}>
+        <RankIcon className="size-7" aria-hidden="true" />
+      </div>
+
+      <p className={styles.revealEyebrow}>
+        Peringkat {participant.rank} · No. {String(participant.orderNo).padStart(2, "0")}
+        {participant.isTied && " · Seri"}
+      </p>
+
+      <h2 className="font-editorial">{participant.name}</h2>
+
+      {metaText && <p className={styles.revealMeta}>{metaText}</p>}
+
+      <div className={styles.revealScorePill}>
+        <strong className="tabular-nums">
+          {scoreFormat.format(participant.weightedTotalScore)}
+        </strong>
+        <span>Skor berbobot</span>
       </div>
     </article>
   );
@@ -47,30 +52,37 @@ function RevealCard({ participant }: { participant: ParticipantRanking }) {
 function PodiumShoutoutCard({ participant }: { participant: ParticipantRanking }) {
   const rankTier = participant.rank <= 3 ? participant.rank : 3;
   const RankIcon = rankTier === 1 ? Crown : Medal;
+  const metaText = [participant.category, participant.outfitTitle]
+    .filter(Boolean)
+    .join(" • ");
 
   return (
     <article className={styles.podiumSlot} data-rank={rankTier}>
-      <div className={styles.podiumIdentity}>
-        <span className={styles.podiumBadge} data-rank={rankTier}>
-          <RankIcon className="size-3.5" aria-hidden="true" />
-          Juara {participant.rank}
-          {participant.isTied && " • Seri"}
-        </span>
+      <div className={styles.podiumMedallion} data-rank={rankTier} aria-hidden="true">
+        <RankIcon className={rankTier === 1 ? "size-7" : "size-5"} />
+      </div>
 
-        <span className={`${styles.podiumOrderPill} tabular-nums`}>
-          No. {String(participant.orderNo).padStart(2, "0")}
-        </span>
+      <div className={styles.podiumPlaque} data-rank={rankTier}>
+        <p className={styles.podiumEyebrow} data-rank={rankTier}>
+          <span>
+            Juara {participant.rank} · No. {String(participant.orderNo).padStart(2, "0")}
+          </span>
+          {participant.isTied && <em className={styles.podiumTieTag}>Seri</em>}
+        </p>
 
         <h2 className="font-editorial" title={participant.name}>
           {participant.name}
         </h2>
-        {participant.category && (
-          <p className={styles.podiumMeta}>{participant.category}</p>
+
+        {metaText && (
+          <p className={styles.podiumMeta} title={metaText}>
+            {metaText}
+          </p>
         )}
       </div>
 
       <div className={styles.pedestal} data-rank={rankTier}>
-        <span className={styles.pedestalRank}>#{participant.rank}</span>
+        <span className={styles.pedestalRank}>{participant.rank}</span>
         <div className={styles.pedestalScore}>
           <strong className="tabular-nums">
             {scoreFormat.format(participant.weightedTotalScore)}
@@ -128,7 +140,11 @@ export function LeaderboardStage({
 
   useEffect(() => {
     function syncFullscreen() {
-      setFullscreen(document.fullscreenElement === stageRef.current);
+      const active = document.fullscreenElement === stageRef.current;
+      setFullscreen(active);
+      if (active) {
+        stageRef.current?.focus({ preventScroll: true });
+      }
     }
     document.addEventListener("fullscreenchange", syncFullscreen);
     return () => document.removeEventListener("fullscreenchange", syncFullscreen);
@@ -254,6 +270,7 @@ export function LeaderboardStage({
   return (
     <div
       ref={stageRef}
+      tabIndex={-1}
       className={styles.stage}
       data-phase={resolved.effectivePhase}
       onDoubleClick={() => void toggleFullscreen()}
@@ -353,6 +370,7 @@ export function LeaderboardStage({
                   />
                 ))}
               </div>
+              <div className={styles.podiumPlinth} aria-hidden="true" />
 
               {stageState.showAllRanks && otherRankings.length > 0 && (
                 <section

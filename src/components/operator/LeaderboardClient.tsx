@@ -243,76 +243,109 @@ export function LeaderboardClient() {
         </Card>
       </div>
 
-      {/* Top 3 Quizizz Stepped Podium Shoutout */}
+      {/* Top 3 Connected Stepped Podium Shoutout */}
       {topThree.length > 0 && (
         <section
           aria-label="Podium 3 besar"
           className="rounded-2xl border border-hairline bg-[radial-gradient(ellipse_at_50%_0%,#fffaf0,#edf1e4_85%)] px-4 pb-6 pt-6 sm:px-6 sm:pt-8"
         >
-          <div className="mb-6 text-center">
+          <div className="mb-7 text-center">
             <p className="editorial-label text-gold">Podium 3 Besar</p>
             <h2 className="section-title mt-1">Pemenang Teratas</h2>
           </div>
 
-          <div className="mx-auto flex max-w-4xl flex-col gap-4 md:flex-row md:items-end md:justify-center md:gap-5">
+          <div className="mx-auto flex max-w-4xl flex-col gap-5 md:flex-row md:items-end md:justify-center md:gap-3.5">
             {topThree.map((item) => {
               const rankTier = item.rank <= 3 ? item.rank : 3;
               const isFirst = rankTier === 1;
               const RankIcon = isFirst ? Crown : Medal;
+              const metaText = [item.category, item.outfitTitle]
+                .filter(Boolean)
+                .join(" • ");
 
               const orderClass =
                 rankTier === 2
                   ? "md:order-1"
                   : rankTier === 1
-                    ? "md:order-2 md:flex-[1.15] md:max-w-[19rem]"
+                    ? "md:order-2 md:flex-[1.14] md:max-w-[19.5rem] md:z-10"
                     : "md:order-3";
+
+              const medallionClass =
+                rankTier === 1
+                  ? "size-14 -mb-6 bg-[linear-gradient(145deg,#fbe8b2,#c99c3e)] text-[#4e3608] md:size-16 md:-mb-7"
+                  : rankTier === 2
+                    ? "size-12 -mb-5 bg-[linear-gradient(145deg,#f3f6f1,#b8c4b5)] text-[#26382b] md:size-13 md:-mb-6"
+                    : "size-12 -mb-5 bg-[linear-gradient(145deg,#f7e6d5,#c69262)] text-[#522e11] md:size-13 md:-mb-6";
+
+              const plaqueClass =
+                rankTier === 1
+                  ? "border-[#c59b49] bg-[linear-gradient(180deg,#fffef9_0%,#fcf6e6_100%)] md:min-h-[9rem]"
+                  : "border-hairline bg-[#fffdf7] md:min-h-[8.25rem]";
 
               const pedestalClass =
                 rankTier === 1
-                  ? "border-[#c59b49] bg-[linear-gradient(180deg,#fdf3d7_0%,#e7cc82_100%)] md:min-h-[9.25rem]"
+                  ? "border-[#c59b49] bg-[linear-gradient(180deg,#f8e8b8_0%,#dfc06f_58%,#cca44c_100%)] md:h-[8.75rem]"
                   : rankTier === 2
-                    ? "border-[#9eab9c] bg-[linear-gradient(180deg,#f5f7f2_0%,#dce3d7_100%)] md:min-h-[7.25rem]"
-                    : "border-[#c2986e] bg-[linear-gradient(180deg,#f9efe5_0%,#e6ccb3_100%)] md:min-h-[5.75rem]";
+                    ? "border-[#9eab9c] bg-[linear-gradient(180deg,#eef2ec_0%,#d4ddd1_60%,#bcc8b8_100%)] md:h-[6.75rem]"
+                    : "border-[#c2986e] bg-[linear-gradient(180deg,#f5e7d8_0%,#dfc2a4_60%,#c8a27d_100%)] md:h-[5.35rem]";
 
               return (
                 <div
                   key={item.participantId}
                   className={`flex min-w-0 flex-1 flex-col items-center text-center ${orderClass}`}
                 >
-                  <div className="flex flex-wrap items-center justify-center gap-1.5 pb-2">
-                    <Badge variant={isFirst ? "gold" : "neutral"}>
-                      <RankIcon className="h-3.5 w-3.5" />
-                      Juara {item.rank}
-                    </Badge>
-                    <span className="tabular-nums rounded-md bg-action px-2 py-0.5 text-[11px] font-bold text-white">
-                      No. #{String(item.orderNo).padStart(2, "0")}
-                    </span>
-                    {item.isTied && (
-                      <Badge variant="danger" className="font-bold tracking-wider">
-                        SERI
-                      </Badge>
-                    )}
+                  <div
+                    className={`relative z-10 grid place-items-center rounded-full border-[3px] border-[#fffdf7] shadow-md ${medallionClass}`}
+                    aria-hidden="true"
+                  >
+                    <RankIcon className={isFirst ? "size-6" : "size-5"} />
                   </div>
 
-                  <div className="px-2 pb-3">
-                    <h3 className="font-editorial text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
+                  <div
+                    className={`flex w-full flex-col items-center justify-center rounded-t-2xl border border-b-0 px-4 pb-3.5 pt-8 sm:px-5 ${plaqueClass}`}
+                  >
+                    <div className="flex flex-wrap items-center justify-center gap-1.5">
+                      <span
+                        className={`text-[11px] font-bold uppercase tracking-[0.12em] ${
+                          isFirst ? "text-[#785b2a]" : "text-muted"
+                        }`}
+                      >
+                        Juara {item.rank} · No. #{String(item.orderNo).padStart(2, "0")}
+                      </span>
+                      {item.isTied && (
+                        <Badge variant="danger" className="text-[10px] font-bold tracking-wider">
+                          SERI
+                        </Badge>
+                      )}
+                    </div>
+
+                    <h3
+                      title={item.name}
+                      className={`font-editorial mt-1.5 line-clamp-2 font-semibold leading-tight tracking-tight text-ink ${
+                        isFirst ? "text-2xl" : "text-xl"
+                      }`}
+                    >
                       {item.name}
                     </h3>
-                    {item.category && (
-                      <p className="mt-1 text-xs text-muted [overflow-wrap:anywhere]">
-                        {item.category}
+
+                    {metaText && (
+                      <p
+                        title={metaText}
+                        className="mt-1 line-clamp-2 text-xs text-muted [overflow-wrap:anywhere]"
+                      >
+                        {metaText}
                       </p>
                     )}
                   </div>
 
                   <div
-                    className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 shadow-xs md:flex-col md:justify-center md:gap-1.5 ${pedestalClass}`}
+                    className={`flex w-full items-center justify-between gap-3 rounded-b-xl border px-4 py-3 shadow-[inset_0_2px_0_rgba(255,255,255,0.65)] md:flex-col md:justify-center md:gap-1 ${pedestalClass}`}
                   >
                     <span className="font-editorial text-2xl font-bold leading-none text-ink md:text-3xl">
-                      #{item.rank}
+                      {item.rank}
                     </span>
                     <div className="text-right md:text-center">
-                      <span className="tabular-nums inline-flex items-baseline gap-1 rounded-full border border-black/10 bg-white/85 px-3 py-1 text-sm font-bold text-action">
+                      <span className="tabular-nums inline-flex items-baseline gap-1 rounded-full border border-black/10 bg-white/90 px-3 py-0.5 text-sm font-bold text-action">
                         {item.weightedTotalScore.toFixed(2)}
                         <span className="text-[11px] font-semibold text-muted">poin</span>
                       </span>
@@ -325,6 +358,10 @@ export function LeaderboardClient() {
               );
             })}
           </div>
+          <div
+            className="mx-auto hidden h-2 max-w-4xl rounded-full bg-[linear-gradient(90deg,transparent,#b8c2ae_10%,#87987d_50%,#b8c2ae_90%,transparent)] md:block"
+            aria-hidden="true"
+          />
         </section>
       )}
 
