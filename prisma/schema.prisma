@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite" // Ubah ke "postgresql" untuk deployment PostgreSQL
+  url      = env("DATABASE_URL")
+}
+
+model Operator {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model EventSetting {
+  id                  Int       @id @default(1) // Singleton row (selalu id = 1)
+  eventName           String    @default("Fashion Show Voting")
+  eventSubtitle       String    @default("Berikan penilaian Anda untuk setiap peserta")
+  votingOpen          Boolean   @default(false)
+  allowEditVote       Boolean   @default(true)
+  maxRating           Int       @default(10)
+  pointBudget         Int       @default(200)
+  registrationOpen    Boolean   @default(true)
+  registrationStartAt DateTime?
+  registrationEndAt   DateTime?
+  updatedAt           DateTime  @updatedAt
+}
+
+model Participant {
+  id          String   @id @default(cuid())
+  orderNo     Int      @unique
+  name        String
+  category    String?  // Misal: "Kategori Umum", "Tim A", "Kelas XII"
+  outfitTitle String?  // Misal: "Tema Nusantara Modern"
+  photoUrl    String?
+  isActive    Boolean  @default(true)
+  isOnStage   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  scores      Score[]
+
+  @@index([isActive, orderNo])
+}
+
+model Criterion {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  weight      Float    @default(1.0) // Bisa diisi persentase (misal 30) atau rasio; sistem menormalisasi otomatis
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  scores      Score[]
+
+  @@index([isActive, sortOrder])
+}
+
+model Satker {
+  id        String   @id @default(cuid())
+  code      String?  @unique
+  name      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  voters    Voter[]
+
+  @@index([isActive, name])
+}
+
+model Voter {
+  id           String   @id @default(cuid())
+  name         String
+  username     String   @unique
+  passwordHash String
+  satkerId     String
+  userAgent    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  lastSeenAt   DateTime @updatedAt
+
+  satker       Satker   @relation(fields: [satkerId], references: [id], onDelete: Restrict)
+  scores       Score[]
+
+  @@index([satkerId])
+}
+
+model Score {
+  id            String      @id @default(cuid())
+  voterId       String
+  participantId String
+  criterionId   String
+  rating        Int         // 1..maxRating
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  voter         Voter       @relation(fields: [voterId], references: [id], onDelete: Cascade)
+  participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  criterion     Criterion   @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+
+  @@unique([voterId, participantId, criterionId])
+  @@index([participantId])
+  @@index([criterionId])
+  @@index([voterId])
+}

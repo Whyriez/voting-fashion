@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" fill="none">
+  <rect width="240" height="320" fill="#F3F1EC"/>
+  <rect x="14" y="14" width="212" height="292" rx="12" stroke="#E6E3DC" stroke-width="1.5"/>
+  <!-- Runway spotlight soft radial arch -->
+  <path d="M40 306 L96 74 H144 L200 306 Z" fill="#F8F2E4" opacity="0.8"/>
+  <!-- Champagne Gold editorial diamond motif -->
+  <path d="M120 34 L126 42 L120 50 L114 42 Z" fill="#B8934A"/>
+  <line x1="78" y1="42" x2="106" y2="42" stroke="#B8934A" stroke-width="1" opacity="0.6"/>
+  <line x1="134" y1="42" x2="162" y2="42" stroke="#B8934A" stroke-width="1" opacity="0.6"/>
+  <!-- Minimalist editorial runway silhouette -->
+  <circle cx="120" cy="108" r="24" fill="#E6E3DC" stroke="#B8934A" stroke-width="1.5"/>
+  <path
+    d="M120 140 C98 140 84 156 80 180 L64 268 C63 274 68 280 74 280 H166 C172 280 177 274 176 268 L160 180 C156 156 142 140 120 140 Z"
+    fill="#161614"
+    fill-opacity="0.12"
+    stroke="#5C5A54"
+    stroke-width="1.5"
+    stroke-linejoin="round"
+  />
+  <!-- Waistline & collar editorial line -->
+  <path d="M104 146 L120 170 L136 146" stroke="#B8934A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="88" y1="204" x2="152" y2="204" stroke="#B8934A" stroke-width="1.2" opacity="0.75"/>
+</svg>
