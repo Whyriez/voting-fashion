@@ -27,7 +27,7 @@ export function ParticipantCard({
   return (
     <Link
       href={href}
-      className={`card-interactive group grid min-w-0 grid-cols-[5.25rem_minmax(0,1fr)] overflow-hidden rounded-xl border bg-surface hover:border-gold sm:grid-cols-1 sm:grid-rows-[auto_1fr] sm:rounded-2xl ${participant.isOnStage ? "border-gold ring-1 ring-gold/20" : "border-hairline"}`}
+      className={`card-interactive group grid h-full min-w-0 grid-cols-[5.25rem_minmax(0,1fr)] overflow-hidden rounded-xl border bg-surface hover:border-gold sm:grid-cols-1 sm:grid-rows-[auto_1fr] sm:rounded-2xl ${participant.isOnStage ? "border-gold ring-1 ring-gold/20" : "border-hairline"}`}
     >
       <div className="relative min-h-[8.5rem] overflow-hidden bg-subtle sm:aspect-[4/3]">
         <ParticipantAvatar
@@ -51,11 +51,17 @@ export function ParticipantCard({
             Sedang tampil
           </span>
         )}
-        <h3 className="text-[1.08rem] font-semibold leading-tight tracking-[-0.026em] sm:text-xl">
+        <h3
+          title={participant.name}
+          className="line-clamp-2 text-[1.08rem] font-semibold leading-tight tracking-[-0.026em] sm:text-xl"
+        >
           {participant.name}
         </h3>
         {(participant.outfitTitle || participant.category) && (
-          <p className="mt-1.5 text-xs leading-relaxed text-muted [overflow-wrap:anywhere]">
+          <p
+            title={[participant.outfitTitle, participant.category].filter(Boolean).join(" • ")}
+            className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted [overflow-wrap:anywhere]"
+          >
             {[participant.outfitTitle, participant.category]
               .filter(Boolean)
               .join(" • ")}

@@ -2,11 +2,12 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowDownRight, Search, RefreshCw, Radio, Lock, Coins, Users } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Check, Search, RefreshCw, Radio, Lock, Coins, Users } from "lucide-react";
 import {
   ParticipantCard,
   type PublicParticipantSummary,
 } from "@/components/voter/ParticipantCard";
+import { ParticipantAvatar } from "@/components/voter/ParticipantAvatar";
 import { WalletBar } from "@/components/voter/WalletBar";
 import { ButtonLink } from "@/components/ui/Button";
 import { RunwayMark } from "@/components/ui/RunwayMark";
@@ -70,6 +71,40 @@ export function VoterHomeClient() {
     loadInit();
   }, [loadInit]);
 
+  const refreshInitSilently = useCallback(async () => {
+    try {
+      const res = await fetch("/api/public/init", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) return;
+      const json: InitPayload = await res.json();
+      setData(json);
+    } catch {
+      // Keep current view silently on transient polling errors
+    }
+  }, []);
+
+  useEffect(() => {
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        void refreshInitSilently();
+      }
+    }
+
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void refreshInitSilently();
+      }
+    }, 8000);
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [refreshInitSilently]);
+
   async function handleLogout() {
     setLoggingOut(true);
     try {
@@ -85,6 +120,11 @@ export function VoterHomeClient() {
 
   const votedCount = useMemo(
     () => data?.participants.filter((p) => p.hasVoted).length ?? 0,
+    [data]
+  );
+
+  const onStageParticipant = useMemo(
+    () => data?.participants.find((p) => p.isOnStage) ?? null,
     [data]
   );
 
@@ -179,6 +219,70 @@ export function VoterHomeClient() {
       )}
 
       <main className="editorial-shell pb-14 pt-4 sm:pt-7">
+        {onStageParticipant && (
+          <section
+            aria-label="Peserta sedang tampil di panggung"
+            className="animate-fade-up mb-4 overflow-hidden rounded-2xl border border-gold/45 bg-[linear-gradient(135deg,#fffdf6_0%,#fbf5e3_58%,#f3ead4_100%)] p-4 shadow-[0_10px_28px_-14px_rgba(120,91,42,0.28)] sm:mb-5 sm:p-5"
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
+                <ParticipantAvatar
+                  name={onStageParticipant.name}
+                  photoUrl={onStageParticipant.photoUrl}
+                  sizeClass="size-16 sm:size-20 shrink-0"
+                  roundedClass="rounded-xl border border-gold/35"
+                  loading="eager"
+                  editorial
+                />
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-gold">
+                      <span className="relative flex size-2" aria-hidden="true">
+                        <span className="animate-live-beacon absolute inline-flex size-full rounded-full bg-gold" />
+                        <span className="relative inline-flex size-2 rounded-full bg-gold" />
+                      </span>
+                      Sedang Tampil di Panggung
+                    </span>
+                    <span className="rounded-md bg-action px-2 py-0.5 text-[11px] font-bold tracking-wider text-white">
+                      #{String(onStageParticipant.orderNo).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <h2 className="font-editorial mt-1 truncate text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+                    {onStageParticipant.name}
+                  </h2>
+                  {(onStageParticipant.outfitTitle || onStageParticipant.category) && (
+                    <p className="mt-0.5 truncate text-xs text-muted sm:text-sm">
+                      {[onStageParticipant.outfitTitle, onStageParticipant.category]
+                        .filter(Boolean)
+                        .join(" • ")}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                {onStageParticipant.myPoints > 0 && (
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-success-soft px-2.5 py-1.5 text-xs font-semibold text-success">
+                    <Check className="size-3.5" aria-hidden="true" />
+                    {onStageParticipant.myPoints} poin Anda
+                  </span>
+                )}
+                <Link
+                  href={participantHref(onStageParticipant.id)}
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-action px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--action-primary-hover)] sm:w-auto"
+                >
+                  {!isLoggedIn
+                    ? "Masuk untuk Menilai"
+                    : onStageParticipant.myPoints > 0
+                    ? "Ubah Penilaian"
+                    : "Nilai Peserta Ini"}
+                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </section>
+        )}
+
         <header className="runway-hero animate-fade-up px-6 pb-7 pt-28 sm:px-11 sm:pb-11 lg:px-16 lg:pb-14">
           <div className="min-w-0">
             <p className="editorial-label mb-4 flex items-center gap-2.5 text-gold">
@@ -285,7 +389,7 @@ export function VoterHomeClient() {
               {[...filteredParticipants].sort((a, b) => Number(b.isOnStage) - Number(a.isOnStage)).map((participant, idx) => (
                 <div
                   key={participant.id}
-                  className="animate-fade-up min-w-0"
+                  className="animate-fade-up h-full min-w-0"
                   style={{ animationDelay: `${Math.min(idx, 11) * 40}ms` }}
                 >
                   <ParticipantCard participant={participant} href={participantHref(participant.id)} />
