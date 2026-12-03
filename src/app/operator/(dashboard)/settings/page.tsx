@@ -10,8 +10,6 @@ import {
   Power,
   Save,
   Trash2,
-  Calculator,
-  Lock,
   CalendarClock,
   X,
 } from "lucide-react";
@@ -29,9 +27,6 @@ interface EventSettingsData {
   eventName: string;
   eventSubtitle: string;
   votingOpen: boolean;
-  allowEditVote: boolean;
-  maxRating: number;
-  pointBudget: number;
   registrationOpen: boolean;
   registrationStartAt: string | null;
   registrationEndAt: string | null;
@@ -52,11 +47,6 @@ function fromDatetimeLocalValue(localValue: string): string | null {
   return date.toISOString();
 }
 
-interface CountsData {
-  activeParticipants: number;
-  activeCriteria: number;
-}
-
 export default function OperatorSettingsPage() {
   const router = useRouter();
   const { showToast } = useToast();
@@ -68,18 +58,10 @@ export default function OperatorSettingsPage() {
   const [eventName, setEventName] = useState("");
   const [eventSubtitle, setEventSubtitle] = useState("");
   const [votingOpen, setVotingOpen] = useState(false);
-  const [allowEditVote, setAllowEditVote] = useState(true);
-  const [maxRating, setMaxRating] = useState(10);
-  const [pointBudget, setPointBudget] = useState(200);
   const [registrationOpen, setRegistrationOpen] = useState(true);
   const [registrationStartLocal, setRegistrationStartLocal] = useState("");
   const [registrationEndLocal, setRegistrationEndLocal] = useState("");
   const [savingReg, setSavingReg] = useState(false);
-  const [counts, setCounts] = useState<CountsData>({
-    activeParticipants: 0,
-    activeCriteria: 4,
-  });
-
   const [publicUrl, setPublicUrl] = useState("");
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
@@ -100,14 +82,11 @@ export default function OperatorSettingsPage() {
     try {
       const res = await fetch("/api/operator/settings", { cache: "no-store" });
       if (!res.ok) throw new Error("Gagal memuat pengaturan");
-      const data: { settings: EventSettingsData; counts?: CountsData } =
+      const data: { settings: EventSettingsData } =
         await res.json();
       setEventName(data.settings.eventName);
       setEventSubtitle(data.settings.eventSubtitle);
       setVotingOpen(data.settings.votingOpen);
-      setAllowEditVote(data.settings.allowEditVote);
-      setMaxRating(data.settings.maxRating);
-      setPointBudget(data.settings.pointBudget);
       setRegistrationOpen(data.settings.registrationOpen);
       setRegistrationStartLocal(
         toDatetimeLocalValue(data.settings.registrationStartAt)
@@ -115,9 +94,6 @@ export default function OperatorSettingsPage() {
       setRegistrationEndLocal(
         toDatetimeLocalValue(data.settings.registrationEndAt)
       );
-      if (data.counts) {
-        setCounts(data.counts);
-      }
     } catch {
       showToast("Gagal memuat pengaturan acara.", "error");
     } finally {
@@ -165,19 +141,6 @@ export default function OperatorSettingsPage() {
     }
   }
 
-  function handleAutoCalculateBudget() {
-    if (votingOpen) return;
-    const recommended = Math.max(
-      10,
-      Math.round(counts.activeParticipants * counts.activeCriteria * maxRating * 0.5)
-    );
-    setPointBudget(recommended);
-    showToast(
-      `Saldo poin dihitung otomatis menjadi ${recommended} poin per penonton.`,
-      "info"
-    );
-  }
-
   async function handleSaveRegistration(e: React.FormEvent) {
     e.preventDefault();
     setSavingReg(true);
@@ -219,14 +182,10 @@ export default function OperatorSettingsPage() {
         ? {
             eventName,
             eventSubtitle,
-            allowEditVote,
           }
         : {
             eventName,
             eventSubtitle,
-            allowEditVote,
-            maxRating,
-            pointBudget,
           };
 
       const res = await fetch("/api/operator/settings", {
@@ -382,7 +341,7 @@ export default function OperatorSettingsPage() {
             </Button>
             <Button onClick={() => setQrOpen(true)}>
               <QrCode className="h-4 w-4" />
-              Tampilkan QR Code
+              Buka poster QR
             </Button>
           </div>
         </div>
@@ -391,7 +350,7 @@ export default function OperatorSettingsPage() {
       {/* Event Config Form */}
       <Card className="p-6">
         <h2 className="text-lg font-semibold tracking-tight">
-          Identitas Acara & Aturan Penilaian
+          Identitas acara dan aturan voting
         </h2>
         <form onSubmit={handleSaveForm} className="mt-4 space-y-4">
           <Input
@@ -410,111 +369,7 @@ export default function OperatorSettingsPage() {
             required
           />
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="pointBudget"
-                  className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
-                >
-                  Saldo Poin per Penonton
-                </label>
-                {votingOpen && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--status-danger)]">
-                    <Lock className="h-3 w-3" />
-                    Terkunci
-                  </span>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  id="pointBudget"
-                  type="number"
-                  min={1}
-                  step={1}
-                  disabled={votingOpen}
-                  value={pointBudget}
-                  onChange={(e) => setPointBudget(Number(e.target.value))}
-                  required
-                  className="tabular-nums w-32 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm font-semibold text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none disabled:cursor-not-allowed disabled:bg-[var(--bg-subtle)] disabled:opacity-70"
-                />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={votingOpen}
-                  onClick={handleAutoCalculateBudget}
-                >
-                  <Calculator className="h-3.5 w-3.5" />
-                  Hitung Otomatis (50%)
-                </Button>
-              </div>
-
-              <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
-                Dengan {counts.activeParticipants} peserta aktif &amp; {counts.activeCriteria} aspek (maks {maxRating}), 50% saldo ={" "}
-                <strong className="tabular-nums text-[var(--text-primary)]">
-                  {Math.max(
-                    10,
-                    Math.round(
-                      counts.activeParticipants * counts.activeCriteria * maxRating * 0.5
-                    )
-                  )}{" "}
-                  poin
-                </strong>{" "}
-                per penonton.
-              </p>
-            </div>
-
-            <div className="space-y-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="maxRating"
-                  className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
-                >
-                  Batas Maksimal per Aspek
-                </label>
-                {votingOpen && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--status-danger)]">
-                    <Lock className="h-3 w-3" />
-                    Terkunci
-                  </span>
-                )}
-              </div>
-              <select
-                id="maxRating"
-                value={maxRating}
-                disabled={votingOpen}
-                onChange={(e) => setMaxRating(Number(e.target.value))}
-                className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none disabled:cursor-not-allowed disabled:bg-[var(--bg-subtle)] disabled:opacity-70"
-              >
-                <option value={10}>0 – 10 Poin (Rekomendasi — Minim Seri)</option>
-                <option value={5}>0 – 5 Poin</option>
-              </select>
-              <p className="text-[11px] leading-relaxed text-[#78591E]">
-                {votingOpen
-                  ? "Tutup sesi voting terlebih dahulu untuk mengubah saldo poin atau skala maksimal."
-                  : "Jika mengubah skala setelah ada suara uji coba masuk, lakukan Reset Semua Voting di Zona Bahaya."}
-              </p>
-            </div>
-          </div>
-
-          <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-3">
-            <div>
-              <span className="block text-sm font-medium text-[var(--text-primary)]">
-                Izinkan Edit &amp; Geser Poin
-              </span>
-              <span className="text-xs text-[var(--text-secondary)]">
-                Penonton dapat mengubah atau menarik poin ke peserta lain selama voting dibuka
-              </span>
-            </div>
-            <input
-              type="checkbox"
-              checked={allowEditVote}
-              onChange={(e) => setAllowEditVote(e.target.checked)}
-              className="h-4 w-4 accent-[var(--accent-gold)]"
-            />
-          </label>
+          <p className="rounded-xl border border-hairline bg-canvas px-4 py-3 text-sm text-muted">Setiap akun bisa memilih hingga tiga peserta. Selama voting dibuka, pilihan dapat dibatalkan dari detail peserta.</p>
 
           <div className="flex justify-end pt-2">
             <Button type="submit" loading={saving}>
@@ -688,7 +543,7 @@ export default function OperatorSettingsPage() {
               </h2>
             </div>
             <p className="text-sm text-[var(--text-secondary)]">
-              Menghapus seluruh poin penilaian yang masuk (berguna setelah gladi resik). Akun penonton terdaftar, satuan kerja, daftar peserta, dan aspek penilaian tidak dihapus.
+              Hapus seluruh suara sesi ini setelah gladi resik. Akun dan daftar peserta dapat digunakan kembali.
             </p>
           </div>
 

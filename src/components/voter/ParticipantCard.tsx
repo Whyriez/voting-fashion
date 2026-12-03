@@ -9,19 +9,21 @@ export interface PublicParticipantSummary {
   outfitTitle: string | null;
   photoUrl: string | null;
   isOnStage: boolean;
-  myPoints: number;
+  isActive: boolean;
   hasVoted: boolean;
 }
 
 export function ParticipantCard({
   participant,
   href,
+  locked,
 }: {
   participant: PublicParticipantSummary;
   href: string;
+  locked: boolean;
 }) {
   const orderText = String(participant.orderNo).padStart(2, "0");
-  const hasPoints = participant.myPoints > 0;
+  const chosen = participant.hasVoted;
   const metaText = [participant.outfitTitle, participant.category]
     .filter(Boolean)
     .join(" • ");
@@ -69,11 +71,11 @@ export function ParticipantCard({
         <div className="flex items-center justify-between gap-2 border-t border-hairline/75 pt-3.5">
           <span
             className={`inline-flex min-w-0 items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold leading-tight ${
-              hasPoints ? "bg-success-soft text-success" : "bg-subtle text-muted"
+              chosen ? "bg-success-soft text-success" : "bg-subtle text-muted"
             }`}
           >
-            {hasPoints && <Check className="size-3 shrink-0" />}
-            {hasPoints ? `${participant.myPoints} poin Anda` : "Lihat penilaian"}
+            {chosen && <Check className="size-3 shrink-0" />}
+            {chosen ? (participant.isActive ? "Pilihan Anda" : "Dipilih · Tidak aktif") : locked ? "Terkunci" : "Lihat peserta"}
           </span>
           <span className="grid size-8 shrink-0 place-items-center rounded-full border border-hairline text-action transition-all duration-200 group-hover:border-action group-hover:bg-action group-hover:text-white">
             <ArrowUpRight

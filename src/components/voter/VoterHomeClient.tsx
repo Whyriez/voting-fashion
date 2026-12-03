@@ -2,12 +2,12 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight, Check, Search, RefreshCw, Radio, Lock, Coins, Users } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Check, Search, RefreshCw, Radio, Lock, Heart, Users } from "lucide-react";
 import {
   ParticipantCard,
   type PublicParticipantSummary,
 } from "@/components/voter/ParticipantCard";
-import { WalletBar } from "@/components/voter/WalletBar";
+import { SelectionBar } from "@/components/voter/SelectionBar";
 import { ButtonLink } from "@/components/ui/Button";
 import { RunwayMark } from "@/components/ui/RunwayMark";
 import { useToast } from "@/components/ui/Toast";
@@ -17,9 +17,6 @@ interface InitPayload {
     eventName: string;
     eventSubtitle: string;
     votingOpen: boolean;
-    allowEditVote: boolean;
-    maxRating: number;
-    pointBudget: number;
   };
   registration: {
     canRegister: boolean;
@@ -32,12 +29,7 @@ interface InitPayload {
     username: string;
     satkerName: string;
   } | null;
-  wallet: {
-    pointBudget: number;
-    usedPoints: number;
-    remainingPoints: number;
-  } | null;
-  criteriaCount: number;
+  selection: { used: number; limit: number };
   participants: PublicParticipantSummary[];
 }
 
@@ -123,7 +115,7 @@ export function VoterHomeClient() {
   );
 
   const onStageParticipant = useMemo(
-    () => data?.participants.find((p) => p.isOnStage) ?? null,
+    () => data?.participants.find((p) => p.isActive && p.isOnStage) ?? null,
     [data]
   );
 
@@ -185,17 +177,17 @@ export function VoterHomeClient() {
   }
 
   const totalCount = data.participants.length;
-  const isLoggedIn = Boolean(data.voter && data.wallet);
+  const isLoggedIn = Boolean(data.voter);
+  const atLimit = isLoggedIn && data.selection.used >= data.selection.limit;
   const SessionIcon = data.event.votingOpen ? Radio : Lock;
   const participantHref = (id: string) => isLoggedIn ? `/vote/${id}` : `/login?next=/vote/${id}`;
 
   return (
     <div className="min-h-dvh">
-      {isLoggedIn && data.wallet ? (
-        <WalletBar
-          pointBudget={data.wallet.pointBudget}
-          remainingPoints={data.wallet.remainingPoints}
-          allowEditVote={data.event.allowEditVote}
+      {data.voter ? (
+        <SelectionBar
+          used={data.selection.used}
+          limit={data.selection.limit}
           voter={data.voter}
           onLogout={handleLogout}
           loggingOut={loggingOut}
@@ -257,10 +249,10 @@ export function VoterHomeClient() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                {onStageParticipant.myPoints > 0 && (
+                {onStageParticipant.hasVoted && (
                   <span className="inline-flex items-center gap-1 rounded-lg bg-success-soft px-2.5 py-1.5 text-xs font-semibold text-success">
                     <Check className="size-3.5" aria-hidden="true" />
-                    {onStageParticipant.myPoints} poin Anda
+                    Pilihan Anda
                   </span>
                 )}
                 <Link
@@ -268,10 +260,10 @@ export function VoterHomeClient() {
                   className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-action px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--action-primary-hover)] sm:w-auto"
                 >
                   {!isLoggedIn
-                    ? "Masuk untuk Menilai"
-                    : onStageParticipant.myPoints > 0
-                    ? "Ubah Penilaian"
-                    : "Nilai Peserta Ini"}
+                    ? "Masuk untuk Memilih"
+                    : onStageParticipant.hasVoted
+                    ? "Lihat pilihan"
+                    : atLimit || !data.event.votingOpen ? "Lihat peserta" : "Pilih peserta ini"}
                   <ArrowUpRight className="size-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -304,20 +296,20 @@ export function VoterHomeClient() {
             <div>
               <p className="text-sm font-bold">{data.event.votingOpen ? "Voting dibuka" : "Voting ditutup"}</p>
               <p className="mt-0.5 text-xs leading-relaxed">
-                {data.event.votingOpen ? "Pilih peserta untuk mengalokasikan poin." : "Pengiriman dan perubahan poin sedang dikunci panitia."}
+                {data.event.votingOpen ? "Pilih peserta favorit Anda." : "Pemilihan dan pembatalan suara sedang ditutup."}
               </p>
             </div>
           </div>
           <div className="flex min-w-0 items-start gap-3 rounded-xl border border-hairline bg-surface p-3.5 sm:p-4">
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-gold-soft text-gold">
-              {isLoggedIn ? <Users className="size-4" /> : <Coins className="size-4" />}
+              <Heart className="size-4" />
             </span>
             <div>
               <p className="text-sm font-bold">
-                {isLoggedIn ? `${votedCount} dari ${totalCount} peserta diberi poin` : `${data.event.pointBudget} poin per akun`}
+                {isLoggedIn ? `${data.selection.used} dari ${data.selection.limit} pilihan terpakai` : `Maksimal ${data.selection.limit} peserta per akun`}
               </p>
               <p className="mt-0.5 text-xs leading-relaxed text-muted">
-                {isLoggedIn ? "Progres penilaian Anda." : <>Gunakan <Link href="/login" className="font-semibold text-action underline underline-offset-2">akun penonton</Link> untuk memberi poin.</>}
+                {isLoggedIn ? (atLimit ? "Batalkan salah satu pilihan dari detail peserta untuk memilih lagi." : "Satu suara untuk setiap peserta yang Anda pilih.") : <>Gunakan <Link href="/login" className="font-semibold text-action underline underline-offset-2">akun penonton</Link> untuk memilih peserta.</>}
               </p>
               {!isLoggedIn && !data.registration.canRegister && (
                 <p className="mt-1 text-xs leading-relaxed text-muted">{data.registration.message}</p>
@@ -351,8 +343,8 @@ export function VoterHomeClient() {
             <div className="mb-5 grid grid-cols-3 gap-1 rounded-xl border border-hairline bg-subtle p-1 sm:inline-grid" role="group" aria-label="Filter peserta">
               {([
                 { id: "all", label: `Semua (${totalCount})` },
-                { id: "unvoted", label: `Belum (${totalCount - votedCount})` },
-                { id: "voted", label: `Sudah (${votedCount})` },
+                { id: "unvoted", label: `Belum dipilih (${totalCount - votedCount})` },
+                { id: "voted", label: `Pilihan saya (${votedCount})` },
               ] as const).map((tab) => (
                 <button
                   key={tab.id}
@@ -388,7 +380,7 @@ export function VoterHomeClient() {
                   className="animate-fade-up h-full min-w-0"
                   style={{ animationDelay: `${Math.min(idx, 11) * 40}ms` }}
                 >
-                  <ParticipantCard participant={participant} href={participantHref(participant.id)} />
+                  <ParticipantCard participant={participant} href={participantHref(participant.id)} locked={atLimit || !data.event.votingOpen} />
                 </div>
               ))}
             </div>

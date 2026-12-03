@@ -260,7 +260,7 @@ export async function POST(request: NextRequest) {
               name: item.name,
               category: item.category,
               outfitTitle: item.outfitTitle,
-              photoUrl: item.photoUrl,
+              photoUrl: colIndex.photoUrl === undefined ? undefined : item.photoUrl,
               isActive: item.isActive,
             },
           });

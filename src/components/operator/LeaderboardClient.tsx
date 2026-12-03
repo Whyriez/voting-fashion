@@ -5,20 +5,15 @@ import Link from "next/link";
 import {
   RefreshCw,
   Download,
-  Copy,
-  Check,
   Crown,
   Medal,
   Users,
   Vote,
-  Coins,
+  Heart,
   Radio,
   AlertTriangle,
-  Info,
   ArrowUpRight,
   MonitorPlay,
-  ChevronDown,
-  Table2,
 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -32,8 +27,6 @@ export function LeaderboardClient() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(true);
-  const [copiedUrl, setCopiedUrl] = useState(false);
-  const [showFullMatrix, setShowFullMatrix] = useState(false);
 
   const fetchLeaderboard = useCallback(
     async (silent = false) => {
@@ -66,14 +59,6 @@ export function LeaderboardClient() {
     }, 10_000);
     return () => clearInterval(timer);
   }, [autoRefresh, fetchLeaderboard]);
-
-  async function copyPublicLink() {
-    const url = window.location.origin;
-    await navigator.clipboard.writeText(url);
-    setCopiedUrl(true);
-    showToast("Link voting penonton disalin.", "success");
-    setTimeout(() => setCopiedUrl(false), 2000);
-  }
 
   function handleExportCsv() {
     window.location.href = "/api/operator/leaderboard/export";
@@ -108,9 +93,7 @@ export function LeaderboardClient() {
     );
   }
 
-  const hasVotes = data.summary.totalPointsDistributed > 0;
   const topThree = data.rankings.filter((r) => r.hasVotes && r.rank <= 3);
-  const otherRankings = data.rankings.filter((r) => !r.hasVotes || r.rank > 3);
   const hasPureTies = data.rankings.some((r) => r.isTied);
   const updatedTimeText = new Date(data.generatedAt).toLocaleTimeString("id-ID", {
     hour: "2-digit",
@@ -222,11 +205,11 @@ export function LeaderboardClient() {
 
         <Card className="p-4">
           <div className="flex items-center justify-between text-[var(--text-secondary)]">
-            <span className="text-xs font-medium">Total Poin Masuk</span>
-            <Coins className="h-4 w-4" />
+            <span className="text-xs font-medium">Total Suara Masuk</span>
+            <Heart className="h-4 w-4" />
           </div>
           <p className="tabular-nums mt-2 text-2xl font-bold text-[var(--text-primary)]">
-            {data.summary.totalPointsDistributed}
+            {data.summary.totalVotes}
           </p>
         </Card>
 
@@ -254,7 +237,7 @@ export function LeaderboardClient() {
             <h2 className="section-title mt-1">Pemenang Teratas</h2>
           </div>
 
-          <div className="mx-auto flex max-w-4xl flex-col gap-5 md:flex-row md:items-end md:justify-center md:gap-3.5">
+          <div className="mx-auto flex max-w-4xl flex-col gap-5 md:flex-row md:flex-wrap md:items-end md:justify-center md:gap-3.5">
             {topThree.map((item) => {
               const rankTier = item.rank <= 3 ? item.rank : 3;
               const isFirst = rankTier === 1;
@@ -292,7 +275,7 @@ export function LeaderboardClient() {
               return (
                 <div
                   key={item.participantId}
-                  className={`flex min-w-0 flex-1 flex-col items-center text-center ${orderClass}`}
+                  className={`flex min-w-0 flex-1 flex-col items-center text-center md:min-w-[12rem] md:max-w-[19.5rem] ${orderClass}`}
                 >
                   <div
                     className={`relative z-10 grid place-items-center rounded-full border-[3px] border-[#fffdf7] shadow-md ${medallionClass}`}
@@ -346,13 +329,10 @@ export function LeaderboardClient() {
                     </span>
                     <div className="text-right md:text-center">
                       <span className="tabular-nums inline-flex items-baseline gap-1 rounded-full border border-black/10 bg-white/90 px-3 py-0.5 text-sm font-bold text-action">
-                        {item.weightedTotalScore.toFixed(2)}
-                        <span className="text-[11px] font-semibold text-muted">poin</span>
+                        {item.voteCount.toLocaleString("id-ID")}
+                        <span className="text-[11px] font-semibold text-muted">suara</span>
                       </span>
-                      <p className="tabular-nums mt-1 text-[11px] font-medium text-ink/75">
-                        {item.totalRawPoints} mentah · {item.totalVoters} penilai
-                      </p>
-                    </div>
+</div>
                   </div>
                 </div>
               );
@@ -365,272 +345,37 @@ export function LeaderboardClient() {
         </section>
       )}
 
-      {/* Point Budget Parameter Info Bar & Tie Notice */}
-      {data.rankings.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 text-xs text-[var(--text-secondary)]">
-            <Info className="h-4 w-4 shrink-0 text-[var(--accent-gold)]" />
-            <span className="tabular-nums">
-              Sistem Dompet Poin • Modal:{" "}
-              <strong className="text-[var(--text-primary)]">
-                {data.scoringMeta.pointBudget} Poin/Penonton
-              </strong>{" "}
-              • Maks:{" "}
-              <strong className="text-[var(--text-primary)]">
-                {data.scoringMeta.maxRating}/Aspek
-              </strong>{" "}
-              • Total Poin Masuk:{" "}
-              <strong className="text-[var(--text-primary)]">
-                {data.scoringMeta.totalPointsDistributed}
-              </strong>
-            </span>
-          </div>
 
-          {hasPureTies && (
-            <div
-              role="status"
-              className="flex items-start gap-3 rounded-2xl border border-[var(--status-danger)]/30 bg-[var(--status-danger-soft)] px-4 py-3 text-sm text-[var(--status-danger)]"
-            >
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              <div>
-                <p className="font-semibold">Terdapat Peringkat Seri Murni</p>
-                <p className="mt-0.5 text-xs opacity-90">
-                  Dua peserta atau lebih memiliki skor berbobot dan seluruh lapisan tie-breaker yang identik. Keputusan pemenang pada peringkat bertanda <strong>SERI</strong> perlu diputuskan oleh panitia/dewan juri.
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
+      {hasPureTies && (
+        <p role="status" className="flex items-start gap-2 rounded-xl border border-gold/30 bg-gold-soft p-4 text-sm text-gold">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+          Peserta dengan jumlah suara yang sama berbagi peringkat.
+        </p>
       )}
 
-      {/* Empty State or Full Table */}
-      {data.rankings.length === 0 ? (
-        <Card className="p-10 text-center">
-          <p className="text-lg font-semibold tracking-tight">
-            Belum Ada Peserta Aktif
-          </p>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Tambahkan peserta aktif di menu Peserta untuk melihat daftar peringkat.
-          </p>
-        </Card>
-      ) : !hasVotes ? (
-        <Card className="p-10 text-center">
-          <p className="text-lg font-semibold tracking-tight">
-            Belum Ada Poin Penonton yang Masuk
-          </p>
-          <p className="mx-auto mt-1 max-w-md text-sm text-[var(--text-secondary)]">
-            Pastikan sesi voting sudah dibuka di menu Pengaturan, lalu bagikan tautan voting kepada penonton.
-          </p>
-          <Button variant="secondary" className="mt-5" onClick={copyPublicLink}>
-            {copiedUrl ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {copiedUrl ? "Link Tersalin" : "Salin Link Voting"}
-          </Button>
-        </Card>
-      ) : (
-        <Card className="overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-4 sm:px-5">
-            <div>
-              <h2 className="section-title">
-                {showFullMatrix ? "Tabel Rincian Semua Peserta" : "Peringkat Lainnya"}
-              </h2>
-              <p className="mt-0.5 text-xs text-muted">
-                {showFullMatrix
-                  ? `${data.rankings.length} peserta aktif beserta rincian bobot per aspek`
-                  : "Urutan peringkat 4 ke bawah setelah 3 besar podium"}
-              </p>
-            </div>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setShowFullMatrix((prev) => !prev)}
-            >
-              <Table2 className="h-3.5 w-3.5" />
-              {showFullMatrix ? "Mode Podium + List (#4+)" : "Tabel Rincian Aspek"}
-            </Button>
-          </div>
-
-          {!showFullMatrix ? (
-            otherRankings.length === 0 ? (
-              <p className="px-5 py-8 text-center text-sm text-muted">
-                Seluruh peserta yang memperoleh suara sudah berada pada podium 3 besar.
-              </p>
-            ) : (
-              <div className="divide-y divide-hairline">
-                {otherRankings.map((row) => (
-                  <details key={row.participantId} className="group">
-                    <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 transition-colors hover:bg-canvas/75 sm:px-5 [&::-webkit-details-marker]:hidden">
-                      <span className="tabular-nums inline-flex h-9 w-11 shrink-0 items-center justify-center rounded-xl bg-sage text-sm font-bold text-action">
-                        {row.hasVotes ? `#${row.rank}` : "—"}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <p className="text-sm font-bold text-ink [overflow-wrap:anywhere]">
-                            {row.name}
-                          </p>
-                          {row.isTied && (
-                            <Badge variant="danger" className="text-[10px] font-bold tracking-wider">
-                              SERI
-                            </Badge>
-                          )}
-                        </div>
-                        <p className="mt-0.5 text-xs text-muted [overflow-wrap:anywhere]">
-                          No. #{String(row.orderNo).padStart(2, "0")}
-                          {row.category && ` · ${row.category}`}
-                          {row.hasVotes
-                            ? ` · ${row.totalVoters} penilai`
-                            : " · Belum ada poin"}
-                        </p>
-                      </div>
-                      <span className="tabular-nums inline-flex shrink-0 items-baseline gap-1 rounded-full border border-hairline bg-canvas px-3 py-1 text-sm font-bold text-action">
-                        {row.hasVotes ? row.weightedTotalScore.toFixed(2) : "—"}
-                        {row.hasVotes && <span className="text-[11px] font-medium text-muted">poin</span>}
-                      </span>
-                      <ChevronDown
-                        className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180"
-                        aria-hidden="true"
-                      />
-                    </summary>
-
-                    <dl className="grid gap-2 border-t border-hairline bg-canvas px-4 py-3 text-xs sm:grid-cols-2 sm:px-5 lg:grid-cols-3">
-                      {data.criteria.map((c) => (
-                        <div key={c.id} className="flex items-baseline justify-between gap-2 rounded-lg border border-hairline bg-surface px-3 py-2">
-                          <dt className="text-muted">
-                            {c.name} ({Math.round(c.normalizedWeight * 100)}%)
-                          </dt>
-                          <dd className="tabular-nums font-semibold text-ink">
-                            {row.criterionTotals[c.id] ?? 0}
-                          </dd>
-                        </div>
-                      ))}
-                      <div className="flex items-baseline justify-between gap-2 rounded-lg border border-hairline bg-surface px-3 py-2">
-                        <dt className="text-muted">Poin mentah</dt>
-                        <dd className="tabular-nums font-semibold text-ink">{row.totalRawPoints}</dd>
-                      </div>
-                    </dl>
-                  </details>
-                ))}
-              </div>
-            )
-          ) : (
-            <>
-              <div className="divide-y divide-hairline md:hidden">
-                {data.rankings.map((row) => (
-                  <details key={row.participantId} className="group">
-                    <summary className="flex cursor-pointer list-none items-center gap-2.5 p-3 outline-offset-[-3px] [&::-webkit-details-marker]:hidden">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs text-muted">{row.hasVotes ? `#${row.rank} ${row.isTied ? "· Seri" : ""}` : "Belum ada poin"} · No. {row.orderNo}</p>
-                        <p className="text-sm font-bold [overflow-wrap:anywhere]">{row.name}</p>
-                      </div>
-                      <strong className="tabular-nums text-sm text-action">{row.hasVotes ? row.weightedTotalScore.toFixed(2) : "—"}</strong>
-                      <ChevronDown className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
-                    </summary>
-                    <dl className="grid gap-2 border-t border-hairline bg-canvas px-4 py-3 text-xs">
-                      {data.criteria.map((c) => (
-                        <div key={c.id} className="flex items-baseline justify-between gap-2">
-                          <dt className="text-muted">{c.name} ({Math.round(c.normalizedWeight * 100)}%)</dt>
-                          <dd className="font-semibold">{row.criterionTotals[c.id] ?? 0}</dd>
-                        </div>
-                      ))}
-                      <div className="flex justify-between gap-2"><dt>Penilai</dt><dd className="font-semibold">{row.totalVoters}</dd></div>
-                      <div className="flex justify-between gap-2"><dt>Poin mentah</dt><dd className="font-semibold">{row.totalRawPoints}</dd></div>
-                    </dl>
-                  </details>
-                ))}
-              </div>
-              <div className="hidden overflow-x-auto md:block" tabIndex={0} role="region" aria-label="Tabel rincian skor">
-                <table className="w-full border-collapse text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                      <th className="px-4 py-3 text-center">Rank</th>
-                      <th className="px-4 py-3">No.</th>
-                      <th className="px-4 py-3">Peserta</th>
-                      {data.criteria.map((c) => (
-                        <th key={c.id} className="px-3 py-3 text-right">
-                          <span className="block max-w-[130px] truncate">{c.name}</span>
-                          <span className="tabular-nums text-[10px] font-normal text-[var(--text-secondary)]">
-                            Bobot {Math.round(c.normalizedWeight * 100)}%
-                          </span>
-                        </th>
-                      ))}
-                      <th className="px-4 py-3 text-right">Penilai</th>
-                      <th className="px-4 py-3 text-right">Poin Mentah</th>
-                      <th className="px-4 py-3 text-right">Skor Akhir (Berbobot)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border-hairline)]">
-                    {data.rankings.map((row) => {
-                      const rowHighlight = !row.hasVotes
-                        ? "opacity-60"
-                        : row.rank === 1
-                          ? "bg-[var(--accent-gold-soft)]/45"
-                          : row.rank <= 3
-                            ? "bg-[var(--bg-canvas)]/70"
-                            : "";
-
-                      return (
-                        <tr key={row.participantId} className={rowHighlight}>
-                          <td className="tabular-nums px-4 py-3.5 text-center">
-                            <div className="inline-flex flex-col items-center gap-1">
-                              <Badge variant={row.hasVotes && row.rank === 1 ? "gold" : "neutral"}>
-                                {row.hasVotes ? `#${row.rank}` : "—"}
-                              </Badge>
-                              {row.isTied && (
-                                <Badge variant="danger" className="text-[10px] font-bold tracking-wider">
-                                  SERI
-                                </Badge>
-                              )}
-                            </div>
-                          </td>
-                          <td className="tabular-nums px-4 py-3.5 font-medium text-[var(--text-secondary)]">
-                            #{String(row.orderNo).padStart(2, "0")}
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <div className="min-w-0">
-                              <p className="truncate font-semibold text-[var(--text-primary)]">
-                                {row.name}
-                              </p>
-                              {!row.hasVotes ? (
-                                <p className="text-[11px] text-[var(--text-secondary)]">
-                                  Belum ada poin
-                                </p>
-                              ) : (
-                                row.category && (
-                                  <p className="truncate text-xs text-[var(--text-secondary)]">
-                                    {row.category}
-                                  </p>
-                                )
-                              )}
-                            </div>
-                          </td>
-                          {data.criteria.map((c) => (
-                            <td
-                              key={c.id}
-                              className="tabular-nums px-3 py-3.5 text-right text-[var(--text-secondary)]"
-                            >
-                              {row.criterionTotals[c.id] ?? 0}
-                            </td>
-                          ))}
-                          <td className="tabular-nums px-4 py-3.5 text-right font-medium text-[var(--text-primary)]">
-                            {row.totalVoters}
-                          </td>
-                          <td className="tabular-nums px-4 py-3.5 text-right font-medium text-[var(--text-secondary)]">
-                            {row.totalRawPoints}
-                          </td>
-                          <td className="tabular-nums px-4 py-3.5 text-right">
-                            <span className="block text-base font-bold text-[var(--text-primary)]">
-                              {row.weightedTotalScore.toFixed(2)}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          )}
-        </Card>
-      )}
+      <Card className="overflow-hidden">
+        <h2 className="section-title px-4 py-4 sm:px-5">Rincian peringkat</h2>
+        {data.rankings.length > 0 ? (
+          <ul className="divide-y divide-hairline border-t border-hairline">
+            {data.rankings.map((row) => (
+              <li className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:grid-cols-[3rem_minmax(0,1fr)_6rem] sm:px-5" key={row.participantId}>
+                <span className="tabular-nums text-sm font-semibold text-action">{row.hasVotes ? `#${row.rank}` : "—"}</span>
+                <div>
+                  <p className="text-sm font-semibold [overflow-wrap:anywhere]">
+                    {row.name} {row.isTied && <Badge variant="gold">Seri</Badge>}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted">
+                    No. {row.orderNo}{row.category && ` · ${row.category}`}
+                  </p>
+                </div>
+                <span className="tabular-nums text-right text-sm font-semibold">{row.voteCount.toLocaleString("id-ID")} suara</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-5 pb-6 text-sm text-muted">Belum ada peserta aktif.</p>
+        )}
+      </Card>
     </div>
   );
 }

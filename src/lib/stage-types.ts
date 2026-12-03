@@ -1,4 +1,4 @@
-import type { ParticipantRanking } from "@/lib/scoring";
+import type { FavoriteRanking } from "@/lib/leaderboard-data";
 
 export const STAGE_CHANNEL_NAME = "fashion-show-stage";
 export const DEFAULT_COUNTDOWN_SECONDS = 10;
@@ -21,8 +21,8 @@ export const REVEAL_DURATION_PRESETS = [
 export type StagePhase = "waiting" | "countdown" | "reveal" | "results";
 
 export interface StageShowSnapshot {
-  rankings: ParticipantRanking[];
-  podium: ParticipantRanking[];
+  rankings: FavoriteRanking[];
+  podium: FavoriteRanking[];
   revealRanks: number[];
   votingOpen: boolean;
   capturedAt: string;

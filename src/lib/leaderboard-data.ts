@@ -1,119 +1,75 @@
 import { prisma } from "@/lib/prisma";
-import { DEFAULT_EVENT_NAME } from "@/lib/event-brand.mjs";
-import {
-  calculateLeaderboard,
-  type NormalizedCriterion,
-  type ParticipantRanking,
-  type ScoringMeta,
-} from "@/lib/scoring";
+
+export interface FavoriteRanking {
+  rank: number;
+  participantId: string;
+  orderNo: number;
+  name: string;
+  category: string | null;
+  outfitTitle: string | null;
+  photoUrl: string | null;
+  voteCount: number;
+  hasVotes: boolean;
+  isTied: boolean;
+}
 
 export interface LeaderboardPayload {
   summary: {
     totalParticipants: number;
-    totalActiveCriteria: number;
     totalUniqueVoters: number;
-    totalPointsDistributed: number;
+    totalVotes: number;
     votingOpen: boolean;
   };
-  scoringMeta: ScoringMeta;
-  criteria: NormalizedCriterion[];
-  rankings: ParticipantRanking[];
+  rankings: FavoriteRanking[];
   generatedAt: string;
 }
 
 export async function getOperatorLeaderboardData(): Promise<LeaderboardPayload> {
-  const [eventSetting, participants, criteria] = await Promise.all([
-    prisma.eventSetting.upsert({
-      where: { id: 1 },
-      update: {},
-      create: {
-        id: 1,
-        eventName: DEFAULT_EVENT_NAME,
-        eventSubtitle: "Berikan penilaian Anda untuk setiap peserta",
-        votingOpen: false,
-        allowEditVote: true,
-        maxRating: 10,
-        pointBudget: 200,
-      },
-      select: {
-        votingOpen: true,
-        maxRating: true,
-        pointBudget: true,
-      },
-    }),
+  const [event, participants, voters] = await prisma.$transaction([
+    prisma.eventSetting.findUnique({ where: { id: 1 }, select: { votingOpen: true } }),
     prisma.participant.findMany({
       where: { isActive: true },
-      orderBy: [{ orderNo: "asc" }],
       select: {
-        id: true,
-        orderNo: true,
-        name: true,
-        category: true,
-        outfitTitle: true,
-        photoUrl: true,
-        isOnStage: true,
+        id: true, orderNo: true, name: true, category: true, outfitTitle: true, photoUrl: true,
+        _count: { select: { favoriteVotes: true } },
       },
     }),
-    prisma.criterion.findMany({
-      where: { isActive: true },
-      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-      select: {
-        id: true,
-        name: true,
-        weight: true,
-        sortOrder: true,
-        isActive: true,
-      },
+    prisma.favoriteVote.groupBy({
+      by: ["voterId"],
+      orderBy: { voterId: "asc" },
+      where: { participant: { isActive: true } },
     }),
-  ]);
+  ], { isolationLevel: "Serializable" });
 
-  const activeParticipantIds = participants.map((p) => p.id);
-  const activeCriterionIds = criteria.map((c) => c.id);
+  const sorted = participants.sort((a, b) =>
+    b._count.favoriteVotes - a._count.favoriteVotes || a.orderNo - b.orderNo);
+  let currentRank = 0;
+  let totalVotes = 0;
 
-  const scores =
-    activeParticipantIds.length > 0 && activeCriterionIds.length > 0
-      ? await prisma.score.findMany({
-          where: {
-            participantId: { in: activeParticipantIds },
-            criterionId: { in: activeCriterionIds },
-          },
-          select: {
-            voterId: true,
-            participantId: true,
-            criterionId: true,
-            rating: true,
-          },
-        })
-      : [];
-
-  const voterTotals = new Map<string, number>();
-  for (const s of scores) {
-    voterTotals.set(s.voterId, (voterTotals.get(s.voterId) ?? 0) + s.rating);
-  }
-  let totalUniqueVoters = 0;
-  for (const pts of voterTotals.values()) {
-    if (pts > 0) totalUniqueVoters += 1;
-  }
-
-  const computed = calculateLeaderboard({
-    participants,
-    criteria,
-    scores,
-    maxRating: eventSetting.maxRating,
-    pointBudget: eventSetting.pointBudget,
+  const rankings = sorted.map(({ id, _count, ...participant }, index) => {
+    const voteCount = _count.favoriteVotes;
+    const sameAsPrevious = index > 0 && sorted[index - 1]._count.favoriteVotes === voteCount;
+    if (!sameAsPrevious || voteCount === 0) currentRank = index + 1;
+    totalVotes += voteCount;
+    return {
+      ...participant,
+      participantId: id,
+      rank: currentRank,
+      voteCount,
+      hasVotes: voteCount > 0,
+      isTied: voteCount > 0 &&
+        (sameAsPrevious || sorted[index + 1]?._count.favoriteVotes === voteCount),
+    };
   });
 
   return {
     summary: {
       totalParticipants: participants.length,
-      totalActiveCriteria: computed.criteria.length,
-      totalUniqueVoters,
-      totalPointsDistributed: computed.scoringMeta.totalPointsDistributed,
-      votingOpen: eventSetting.votingOpen,
+      totalUniqueVoters: voters.length,
+      totalVotes,
+      votingOpen: event?.votingOpen ?? false,
     },
-    scoringMeta: computed.scoringMeta,
-    criteria: computed.criteria,
-    rankings: computed.rankings,
+    rankings,
     generatedAt: new Date().toISOString(),
   };
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Crown, Expand, Medal, Minimize } from "lucide-react";
-import type { ParticipantRanking } from "@/lib/scoring";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Crown, Expand, Medal, Minimize, Volume2, VolumeX } from "lucide-react";
+import type { FavoriteRanking } from "@/lib/leaderboard-data";
 import {
   resolveEffectiveStage,
   STAGE_CHANNEL_NAME,
@@ -10,14 +10,21 @@ import {
   type StageStateResponse,
 } from "@/lib/stage-types";
 import styles from "./LeaderboardStage.module.css";
+import { useStageAudio } from "./useStageAudio";
 
 const POLL_INTERVAL_MS = 900;
+const particles = Array.from({ length: 33 }, (_, index) => ({
+  x: 7 + (index * 37 % 86),
+  delay: index % 9 * 95,
+  drift: index % 2 ? 112 : -112,
+  color: ["#A78135", "#51815A", "#2086A8", "#E29742"][index % 4],
+}));
 const scoreFormat = new Intl.NumberFormat("id-ID", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
 });
 
-function RevealCard({ participant }: { participant: ParticipantRanking }) {
+function RevealCard({ participant }: { participant: FavoriteRanking }) {
   const rankTier = participant.rank <= 3 ? participant.rank : 3;
   const RankIcon = rankTier === 1 ? Crown : Medal;
   const metaText = [participant.category, participant.outfitTitle]
@@ -41,15 +48,15 @@ function RevealCard({ participant }: { participant: ParticipantRanking }) {
 
       <div className={styles.revealScorePill}>
         <strong className="tabular-nums">
-          {scoreFormat.format(participant.weightedTotalScore)}
+          {scoreFormat.format(participant.voteCount)}
         </strong>
-        <span>Skor berbobot</span>
+        <span>Suara</span>
       </div>
     </article>
   );
 }
 
-function PodiumShoutoutCard({ participant }: { participant: ParticipantRanking }) {
+function PodiumShoutoutCard({ participant }: { participant: FavoriteRanking }) {
   const rankTier = participant.rank <= 3 ? participant.rank : 3;
   const RankIcon = rankTier === 1 ? Crown : Medal;
   const metaText = [participant.category, participant.outfitTitle]
@@ -85,9 +92,9 @@ function PodiumShoutoutCard({ participant }: { participant: ParticipantRanking }
         <span className={styles.pedestalRank}>{participant.rank}</span>
         <div className={styles.pedestalScore}>
           <strong className="tabular-nums">
-            {scoreFormat.format(participant.weightedTotalScore)}
+            {scoreFormat.format(participant.voteCount)}
           </strong>
-          <span>poin</span>
+          <span>suara</span>
         </div>
       </div>
     </article>
@@ -215,6 +222,8 @@ export function LeaderboardStage({
   }, [applyIncomingState]);
 
   const resolved = resolveEffectiveStage(stageState, nowMs);
+  const { enabled: audioEnabled, toggleAudio } = useStageAudio(resolved);
+  const [audioError, setAudioError] = useState(false);
   const isTimedPhase =
     resolved.effectivePhase === "countdown" || resolved.effectivePhase === "reveal";
 
@@ -287,12 +296,40 @@ export function LeaderboardStage({
       >
         <FullscreenIcon className="size-4" aria-hidden="true" />
       </button>
+      <button
+        type="button"
+        className={`${styles.fullscreenCorner} ${styles.audioCorner}`}
+        aria-label={audioEnabled ? "Bisukan suara panggung" : "Aktifkan suara panggung"}
+        title={audioEnabled ? "Bisukan suara panggung" : "Aktifkan suara panggung"}
+        aria-pressed={audioEnabled}
+        onClick={() => {
+          setAudioError(false);
+          void toggleAudio().catch(() => setAudioError(true));
+        }}
+      >
+        {audioEnabled ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+        <span>{audioEnabled ? "Suara aktif" : "Aktifkan suara"}</span>
+      </button>
+      {audioError && <p role="status" className={styles.audioError}>Audio tidak dapat dibuka. Ketuk tombol suara untuk mencoba lagi.</p>}
 
       <main className={styles.screen} data-wide={resolved.effectivePhase === "results"}>
+        {resolved.effectivePhase === "countdown" && <div className={styles.countdownGlow} aria-hidden="true" />}
+        {(resolved.effectivePhase === "results" || resolved.activeRank === 1) && (
+          <div className={styles.celebration} key={`${show?.capturedAt}-${resolved.effectivePhase}`} aria-hidden="true">
+            {particles.map((particle, index) => (
+              <span key={index} style={{
+                "--particle-left": `${particle.x}%`,
+                "--particle-delay": `${particle.delay}ms`,
+                "--particle-drift": `${particle.drift}px`,
+                "--particle-color": particle.color,
+              } as CSSProperties} />
+            ))}
+          </div>
+        )}
         <div className={styles.screenContent}>
           <p className={styles.event}>
             <img
-              src="/images/logo-bps.svg"
+              src="/images/bps-logo.png"
               alt="Logo BPS"
               className="size-4 shrink-0 object-contain"
               aria-hidden="true"
@@ -400,9 +437,9 @@ export function LeaderboardStage({
                         </div>
                         <div className={styles.runnerScorePill}>
                           <strong className="tabular-nums">
-                            {scoreFormat.format(participant.weightedTotalScore)}
+                            {scoreFormat.format(participant.voteCount)}
                           </strong>
-                          <span>poin</span>
+                          <span>suara</span>
                         </div>
                       </li>
                     ))}

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireOperator, unauthorizedResponse } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { resetVotesSchema } from "@/lib/validators";
+import { resetStage } from "@/lib/stage-store";
 
 export async function POST(request: NextRequest) {
   const operator = await requireOperator();
@@ -20,13 +21,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Only delete Score records so registered Voter accounts remain intact.
-  const deletedScores = await prisma.score.deleteMany();
+  const deletedVotes = await prisma.favoriteVote.deleteMany();
+  resetStage();
 
   return NextResponse.json({
     success: true,
     message:
-      "Seluruh data skor voting berhasil dihapus. Akun penonton terdaftar tetap dipertahankan.",
-    deletedScores: deletedScores.count,
+      "Seluruh suara pada sesi ini berhasil dihapus.",
+    deletedVotes: deletedVotes.count,
   });
 }

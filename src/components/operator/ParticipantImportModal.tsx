@@ -87,8 +87,8 @@ export function ParticipantImportModal({
     <Modal
       open={open}
       onClose={handleClose}
-      title="Import Peserta dari Excel"
-      subtitle="Unggah file Excel (.xlsx) yang rapi tanpa perlu mengisi satu per satu atau memusingkan format CSV."
+      title="Impor peserta dari Excel"
+      subtitle="Isi satu peserta per baris pada template Excel, lalu unggah file yang sudah diisi."
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3.5">
@@ -96,7 +96,7 @@ export function ParticipantImportModal({
             1. Unduh &amp; Isi Template Excel (.xlsx)
           </p>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Kolom sudah rapi lengkap dengan dropdown <strong>Ya / Tidak</strong> di Microsoft Excel &amp; Google Sheets.
+            Isi <strong>No Urut</strong> dan <strong>Nama Peserta</strong>. Kolom <strong>Aktif</strong> memiliki pilihan Ya dan Tidak.
           </p>
           <Button
             type="button"

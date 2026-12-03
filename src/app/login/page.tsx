@@ -54,7 +54,7 @@ function VoterLoginForm() {
   }
 
   return (
-    <AuthShell section="Akun Penonton" title="Masuk untuk menilai" description="Masuk dengan akun Anda untuk menggunakan dompet poin voting.">
+    <AuthShell section="Akun Penonton" title="Masuk untuk memilih" description="Masuk dengan akun Anda untuk memilih peserta favorit.">
       <Card className="p-6 sm:p-8">
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (

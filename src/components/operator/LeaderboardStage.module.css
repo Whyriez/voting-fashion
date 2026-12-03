@@ -63,6 +63,81 @@
   display: none;
 }
 
+.stage .audioCorner {
+  right: auto;
+  left: clamp(.85rem, 1.8vw, 1.4rem);
+  width: auto;
+  padding-inline: .65rem;
+  gap: .4rem;
+  opacity: 1;
+  font-size: .74rem;
+  font-weight: 650;
+}
+
+.stage:fullscreen .audioCorner {
+  display: inline-flex;
+}
+
+.stage:not([data-phase="waiting"]) .audioCorner:not(:hover, :focus-visible) {
+  opacity: .42;
+}
+
+.audioError {
+  position: fixed;
+  z-index: 31;
+  top: 4rem;
+  left: 1rem;
+  max-width: calc(100vw - 2rem);
+  padding: .55rem .75rem;
+  border-radius: .5rem;
+  background: var(--status-danger-soft);
+  color: var(--status-danger);
+  font-size: .8rem;
+}
+
+.celebration, .countdownGlow {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.celebration span {
+  position: absolute;
+  top: 0;
+  left: var(--particle-left);
+  width: clamp(.32rem, .65vw, .65rem);
+  height: clamp(.65rem, 1.3vw, 1.25rem);
+  border-radius: 2px;
+  background: var(--particle-color);
+  opacity: 0;
+  animation: stage-confetti 2.8s ease-out var(--particle-delay) both;
+}
+
+.countdownGlow {
+  z-index: -1;
+  background: radial-gradient(circle, #f9e0a17a, transparent 56%);
+  animation: countdown-glow 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes stage-confetti {
+  0% { opacity: 0; transform: translate3d(0, -25px, 0) rotate(0deg); }
+  13% { opacity: .92; }
+  75% { opacity: .68; }
+  100% { opacity: 0; transform: translate3d(var(--particle-drift), 88vh, 0) rotate(520deg); }
+}
+
+@keyframes countdown-glow {
+  from { opacity: .18; }
+  to { opacity: .95; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration, .countdownGlow { display: none; }
+}
+
 .screen {
   position: relative;
   isolation: isolate;

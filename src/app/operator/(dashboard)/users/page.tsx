@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
+import { MAX_FAVORITES } from "@/lib/favorite-votes";
 import { QrShareModal } from "@/components/operator/QrShareModal";
 import { DEFAULT_EVENT_NAME } from "@/lib/event-brand.mjs";
 
@@ -33,7 +34,6 @@ interface VoterUserItem {
     code: string | null;
     name: string;
   };
-  usedPoints: number;
   participantsVoted: number;
   createdAt: string;
   lastSeenAt: string;
@@ -210,7 +210,7 @@ export default function OperatorUsersPage() {
             Pengguna Terdaftar
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Pantau total pengguna terdaftar, status partisipasi poin, serta bantu reset password jika ada pengguna yang lupa.
+            Pantau total pengguna terdaftar, status partisipasi voting, serta bantu reset password jika ada pengguna yang lupa.
           </p>
         </div>
 
@@ -244,7 +244,7 @@ export default function OperatorUsersPage() {
 
         <Card className="p-4">
           <div className="flex items-center justify-between text-[var(--text-secondary)]">
-            <span className="text-xs font-medium">Sudah Memberi Poin</span>
+            <span className="text-xs font-medium">Sudah Memilih</span>
             <UserCheck className="h-4 w-4 text-[var(--status-success)]" />
           </div>
           <p className="tabular-nums mt-2 text-2xl font-bold text-[var(--status-success)]">
@@ -254,7 +254,7 @@ export default function OperatorUsersPage() {
 
         <Card className="p-4">
           <div className="flex items-center justify-between text-[var(--text-secondary)]">
-            <span className="text-xs font-medium">Belum Memberi Poin</span>
+            <span className="text-xs font-medium">Belum Memilih</span>
             <Clock className="h-4 w-4" />
           </div>
           <p className="tabular-nums mt-2 text-2xl font-bold text-[var(--text-primary)]">
@@ -326,7 +326,7 @@ export default function OperatorUsersPage() {
                 <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                   <th className="px-4 py-3">Pengguna</th>
                   <th className="px-4 py-3">Satuan Kerja</th>
-                  <th className="px-4 py-3 text-right">Poin Terpakai</th>
+                  <th className="px-4 py-3 text-right">Pilihan Terpakai</th>
                   <th className="px-4 py-3">Waktu Daftar</th>
                   <th className="px-4 py-3 text-right">Aksi</th>
                 </tr>
@@ -354,10 +354,7 @@ export default function OperatorUsersPage() {
                     </td>
                     <td className="tabular-nums px-4 py-3.5 text-right">
                       <span className="font-semibold text-[var(--text-primary)]">
-                        {user.usedPoints} poin
-                      </span>
-                      <span className="block text-[11px] text-[var(--text-secondary)]">
-                        {user.participantsVoted} peserta
+                        {user.participantsVoted} / {MAX_FAVORITES}
                       </span>
                     </td>
                     <td className="tabular-nums px-4 py-3.5 text-xs text-[var(--text-secondary)]">

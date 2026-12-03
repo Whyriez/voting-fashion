@@ -43,6 +43,7 @@ model Participant {
   updatedAt   DateTime @updatedAt
 
   scores      Score[]
+  favoriteVotes FavoriteVote[]
 
   @@index([isActive, orderNo])
 }
@@ -88,6 +89,7 @@ model Voter {
 
   satker       Satker   @relation(fields: [satkerId], references: [id], onDelete: Restrict)
   scores       Score[]
+  favoriteVotes FavoriteVote[]
 
   @@index([satkerId])
 }
@@ -109,4 +111,18 @@ model Score {
   @@index([participantId])
   @@index([criterionId])
   @@index([voterId])
+}
+
+model FavoriteVote {
+  voterId       String
+  participantId String
+  slot          Int
+  createdAt     DateTime    @default(now())
+
+  voter         Voter       @relation(fields: [voterId], references: [id], onDelete: Cascade)
+  participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@id([voterId, participantId])
+  @@unique([voterId, slot])
+  @@index([participantId])
 }

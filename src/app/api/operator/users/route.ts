@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   const q = searchParams.get("q")?.trim().toLowerCase() ?? "";
   const satkerId = searchParams.get("satkerId")?.trim() ?? "";
 
-  const [voters, satkers, activeParticipants, activeCriteria] = await Promise.all([
+  const [voters, satkers] = await Promise.all([
     prisma.voter.findMany({
       orderBy: [{ createdAt: "desc" }],
       select: {
@@ -29,13 +29,7 @@ export async function GET(request: NextRequest) {
             name: true,
           },
         },
-        scores: {
-          select: {
-            participantId: true,
-            criterionId: true,
-            rating: true,
-          },
-        },
+        _count: { select: { favoriteVotes: true } },
       },
     }),
     prisma.satker.findMany({
@@ -46,48 +40,22 @@ export async function GET(request: NextRequest) {
         name: true,
       },
     }),
-    prisma.participant.findMany({
-      where: { isActive: true },
-      select: { id: true },
-    }),
-    prisma.criterion.findMany({
-      where: { isActive: true },
-      select: { id: true },
-    }),
   ]);
 
-  const activeParticipantIds = new Set(activeParticipants.map((p) => p.id));
-  const activeCriterionIds = new Set(activeCriteria.map((c) => c.id));
-
   const enriched = voters.map((v) => {
-    let usedPoints = 0;
-    const votedParticipantSet = new Set<string>();
-
-    for (const s of v.scores) {
-      if (
-        activeParticipantIds.has(s.participantId) &&
-        activeCriterionIds.has(s.criterionId) &&
-        s.rating > 0
-      ) {
-        usedPoints += s.rating;
-        votedParticipantSet.add(s.participantId);
-      }
-    }
-
     return {
       id: v.id,
       name: v.name,
       username: v.username,
       satkerId: v.satkerId,
       satker: v.satker,
-      usedPoints,
-      participantsVoted: votedParticipantSet.size,
+      participantsVoted: v._count.favoriteVotes,
       createdAt: v.createdAt.toISOString(),
       lastSeenAt: v.lastSeenAt.toISOString(),
     };
   });
 
-  const activeVotersCount = enriched.filter((u) => u.usedPoints > 0).length;
+  const activeVotersCount = enriched.filter((u) => u.participantsVoted > 0).length;
   const summary = {
     totalUsers: enriched.length,
     activeVotersCount,

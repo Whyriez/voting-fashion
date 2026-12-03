@@ -8,22 +8,7 @@ export async function GET() {
   const operator = await requireOperator();
   if (!operator) return unauthorizedResponse();
 
-  const buffer = await buildParticipantsExcelBuffer([
-    {
-      orderNo: 1,
-      name: "Alya Putri",
-      category: "BPS Provinsi",
-      outfitTitle: "Kain Karawo Kontemporer",
-      isActiveLabel: "Ya",
-    },
-    {
-      orderNo: 2,
-      name: "Raka Pratama",
-      category: "BPS Kabupaten/Kota",
-      outfitTitle: "Tenun Modern Monokrom",
-      isActiveLabel: "Ya",
-    },
-  ]);
+  const buffer = await buildParticipantsExcelBuffer([]);
 
   return new NextResponse(new Uint8Array(buffer), {
     status: 200,

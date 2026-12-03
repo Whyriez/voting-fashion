@@ -95,7 +95,7 @@ export default function VoterRegisterPage() {
   }
 
   return (
-    <AuthShell section="Akun Penonton" title="Daftar akun voting" description="Buat akun untuk mendapatkan saldo poin penilaian." eventName={meta?.event.eventName}>
+    <AuthShell section="Akun Penonton" title="Daftar akun voting" description="Buat akun untuk memilih hingga tiga peserta favorit." eventName={meta?.event.eventName}>
       {loadingMeta ? (
         <Card className="p-6">
           <div className="space-y-3">

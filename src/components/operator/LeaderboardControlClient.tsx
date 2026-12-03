@@ -30,8 +30,8 @@ import {
 
 const POLL_INTERVAL_MS = 1500;
 const scoreFormat = new Intl.NumberFormat("id-ID", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
 });
 
 interface LeaderboardControlClientProps {
@@ -272,7 +272,7 @@ export function LeaderboardControlClient({
               <kbd className="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--text-primary)]">
                 F
               </kbd>{" "}
-              atau klik ganda layar untuk mode layar penuh (fullscreen).
+              atau klik ganda layar untuk mode layar penuh. Pilih <strong>Aktifkan suara</strong> di layar tayang untuk memutar musik dan efek pengumuman.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <code className="block max-w-full truncate rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]">
@@ -443,7 +443,7 @@ export function LeaderboardControlClient({
 
                 {initialVotedCount === 0 && (
                   <p className="text-xs text-[var(--status-danger)]">
-                    Belum ada poin voting masuk. Panggung dapat dimulai setelah ada nilai.
+                    Panggung dapat dimulai setelah ada suara masuk.
                   </p>
                 )}
               </div>
@@ -523,12 +523,12 @@ export function LeaderboardControlClient({
                     void sendStageCommand(
                       "refresh_results",
                       { action: "refresh_results" },
-                      "Snapshot skor terbaru diperbarui di layar."
+                      "Hasil terbaru ditampilkan di layar."
                     )
                   }
                 >
                   <RefreshCw className="h-4 w-4" />
-                  Perbarui Skor Terbaru
+                  Perbarui jumlah suara
                 </Button>
 
                 <Button
@@ -626,7 +626,7 @@ export function LeaderboardControlClient({
                         )}
                       </div>
                       <span className="shrink-0 font-bold text-[var(--text-primary)] tabular-nums">
-                        {scoreFormat.format(participant.weightedTotalScore)}
+                        {scoreFormat.format(participant.voteCount)}
                       </span>
                     </li>
                   ))}

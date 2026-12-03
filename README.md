@@ -2,26 +2,27 @@
 
 Aplikasi penilaian penonton untuk kegiatan Peragaan Busana BPS berbasis **Next.js (App Router), TypeScript, Tailwind CSS, dan Prisma ORM (SQLite / PostgreSQL)**.
 
-Penonton umum memiliki **Dompet Poin (Point Budget)** terbatas untuk mengalokasikan poin per aspek secara cepat lewat smartphone **tanpa perlu login**, sedangkan **Operator** memegang kendali penuh atas data peserta, aspek penilaian beserta bobotnya, saldo poin, buka/tutup sesi voting, serta akses eksklusif ke **Dashboard Peringkat Real-Time (Weighted SUM) & Export CSV**.
+Setiap akun penonton dapat memilih hingga **tiga peserta favorit**, dengan satu suara per peserta. Operator mengelola peserta, jadwal pendaftaran, sesi voting, peringkat, dan tayangan pengumuman.
 
 ---
 
 ## Fitur Utama
 
 ### Penonton Umum (Mobile-First)
-- **Tanpa Login:** Identitas perangkat dikelola otomatis via `HttpOnly` cookie (`voter_token` yang di-hash SHA-256 di database) + sinkronisasi `deviceHash` lokal, dengan keunikan skor per voter/peserta/aspek (`@@unique([voterId, participantId, criterionId])`).
+- **Akun penonton:** Masuk dengan username dan password. Batas pilihan berlaku per akun.
 - **Ramah Wi-Fi Gedung:** Tidak memblokir IP bersama; menggunakan *sliding-window rate limiter* ringan per IP.
 - **Sorotan "Sedang di Panggung":** Peserta yang ditandai `isOnStage` oleh operator tampil paling atas dengan aksen Champagne Gold.
 - **Pencarian & Filter Cepat:** Cari berdasarkan nomor urut atau nama peserta, serta filter `Semua`, `Belum`, dan `Sudah`.
-- **Rating Bintang & Auto-Save Draf:** Penonton memilih bintang per aspek sesuai skala acara dan sisa saldo. **Kosongkan** menghapus pilihan pada aspek tersebut, sedangkan **Tarik Semua Poin** mengembalikan poin peserta ke dompet. Draf tersimpan otomatis di `localStorage`.
+- **Ubah pilihan:** Buka detail peserta yang sudah dipilih dan klik **Batalkan pilihan** untuk membebaskan satu tempat selama sesi voting dibuka.
 - **Zero Data Leakage:** Endpoint dan halaman publik tidak pernah mengirimkan total skor, rata-rata, jumlah suara peserta lain, maupun peringkat.
 
 ### Operator (Eksklusif & Terproteksi JWT Session)
-- **Dashboard Peringkat (`/operator/leaderboard`):** 4 KPI cards, Top 3 highlight strip, tabel total poin per aspek & **Skor Akhir (Berbobot)** (`tabular-nums`), normalisasi bobot otomatis, tie-breaker berjenjang + deteksi `SERI`, Auto-Refresh 10 detik, dan **Export CSV** (UTF-8 BOM siap Microsoft Excel & Google Sheets).
-- **Mode Panggung:** Dari halaman Peringkat, pilih **Buka mode panggung** untuk membuka layar tunggu di tab baru. Pilih **Layar penuh**, lalu mulai countdown 5, 10, atau 15 detik untuk membuka podium dari peringkat terendah ke tertinggi. Opsi **Tanpa countdown** langsung membuka hasil. Peringkat diambil saat operator memulai pengumuman dan tetap sama sepanjang tayangan.
-- **Manajemen Peserta (`/operator/participants`):** CRUD peserta, upload foto lokal (`/api/operator/upload`, maks 2 MB JPG/PNG/WebP) atau input URL gambar, toggle cepat **Sedang Tampil (`isOnStage`)** dan **Aktif/Nonaktif**.
-- **Aspek Penilaian (`/operator/criteria`):** CRUD aspek & bobot dengan tampilan bobot efektif hasil normalisasi.
-- **Pengaturan & Sesi (`/operator/settings`):** Edit nama/subjudul acara, saldo poin per penonton (`pointBudget`) beserta kalkulator 50% otomatis, skala poin maksimal per aspek (`0–5` atau `0–10`), izinkan/kunci edit nilai, saklar **Buka / Tutup Voting**, generator **QR Code** (unduh PNG), dan **Reset Semua Data Voting** (konfirmasi ketik `RESET VOTING`) untuk membersihkan data gladi resik.
+- **Peringkat:** Urut berdasarkan jumlah suara. Jumlah suara yang sama menghasilkan peringkat seri. Hasil bisa diekspor sebagai CSV.
+- **Mode Panggung:** Buka **Kontrol Panggung** dan **Layar Tampilan** dari halaman Peringkat. Klik **Aktifkan suara** di layar tayang untuk memutar musik latar dan bunyi pengumuman, lalu mulai countdown dari kontrol operator.
+- **Manajemen Peserta:** Unduh template Excel, isi satu peserta per baris, lalu unggah kembali. Ekspor Excel mencantumkan URL foto dan status aktif.
+- **Pengaturan:** Atur jadwal pendaftaran, buka atau tutup voting, serta unduh atau cetak poster QR A4 untuk voting dan pendaftaran.
+
+Tabel `FavoriteVote` menyimpan suara pilihan peserta. Data penilaian poin sebelumnya tersimpan di tabel `Score` sebagai arsip.
 
 ---
 
